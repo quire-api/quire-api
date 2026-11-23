@@ -109,7 +109,7 @@ public class FieldDefinition {
               + "when adding or updating a field.",
         example = "true"
     )
-    public Boolean getValueEditable() { return null; }
+    public Boolean getEditable() { return null; }
 
     @ApiModelProperty(
         value = "(Optional, `date` only) Include time-of-day in addition to the date.",
