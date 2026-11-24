@@ -1,5 +1,9 @@
 # Changelog
 
+## Nov 24, 2026
+
+- **Field `editable`:** `valueEditable` of a [field definition](https://quire.io/dev/api/#definition-FieldDefinition) is renamed to `editable`. The response still carries `valueEditable` for now, with the same value; switch to `editable`.
+
 ## Nov 18, 2026
 
 - **Field `valueEditable`:** each of a project's [field definitions](https://quire.io/dev/api/#definition-FieldDefinition) tells whether you can set its values through the API: `false` for a formula, when you can't edit tasks in the project (a guest, or an app not granted editing tasks), and when `viewMembers` or `editMembers` leaves you out.
