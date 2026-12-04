@@ -117,8 +117,7 @@ public class Task extends SimpleTask {
 		+ "- Duration: a number of seconds.\n"
 		+ "- Formula: its computed value.\n"
 		+ "- File: a list of attachments, each with an absolute `url` (as in "
-		+ "`attachments`), plus `type` and `createdAt` (epoch milliseconds), "
-		+ "which you send back unchanged when you keep a file.\n"
+		+ "`attachments`), plus `type` and `createdAt` (epoch milliseconds).\n"
 		+ "- Others (Text, Number, Money, Checkbox, Email, Hyperlink, …): "
 		+ "the value as set.",
 		position = 90)

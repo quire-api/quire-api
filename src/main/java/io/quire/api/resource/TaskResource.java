@@ -585,6 +585,9 @@ public class TaskResource {
     private static final String ATTACH_NOTES =
         "Uploads an attachment to an existing task. The request body is "
       + "the raw file content.\n\n"
+      + "To upload into one of the task's File custom fields instead, pass "
+      + "the field's name as `field`: the file is added to the files the "
+      + "field holds.\n\n"
       + "Executable files (`.exe`, `.com`, `.bat`) are rejected unless the "
       + "project has enabled uploading executable files.\n\n"
       + "A file over the plan's per-file size limit, or one that would "
@@ -594,6 +597,18 @@ public class TaskResource {
     private static final String ATTACH_402 =
         "Payment Required (`code` `469`) — the file is over the plan's "
       + "per-file size limit, or the storage quota is used up.";
+
+    private static final String FIELD_NAME_ENCODING =
+        "Percent-encode it, e.g. `Signed%20Contracts` for `Signed Contracts`; "
+      + "a `+` in the name must be `%2B`, since `+` means a space in a query.";
+
+    private static final String ATTACH_FIELD =
+        "(Optional) Name of a File custom field to upload into, instead of "
+      + "the task's attachments. " + FIELD_NAME_ENCODING;
+
+    private static final String ATTACH_400 =
+        "Bad Request — filename or payload invalid, `field` isn't a File "
+      + "field you can edit, or an executable file is not allowed for this project.";
 
     private static final String ATTACH_FILENAME =
         "Attachment file name, e.g., `readme.txt`.\n\n"
@@ -1919,7 +1934,7 @@ public class TaskResource {
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — newly created attachment.", response = SimpleAttachment.class),
-        @ApiResponse(code = 400, message = "Bad Request — filename or payload invalid, or an executable file is not allowed for this project."),
+        @ApiResponse(code = 400, message = ATTACH_400),
         @ApiResponse(code = 402, message = ATTACH_402),
         @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to attach to this task."),
         @ApiResponse(code = 404, message = "Not Found — task does not exist.")
@@ -1933,6 +1948,8 @@ public class TaskResource {
             example = "readme.txt"
         )
         @PathParam("filename") String filename,
+        @ApiParam(value = ATTACH_FIELD, example = "Contracts")
+        @QueryParam("field") String field,
         @ApiParam(
             value = "Attachment content (raw bytes). For images, the body is the image itself.",
             required = true
@@ -1949,7 +1966,7 @@ public class TaskResource {
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — newly created attachment.", response = SimpleAttachment.class),
-        @ApiResponse(code = 400, message = "Bad Request — filename or payload invalid, or an executable file is not allowed for this project."),
+        @ApiResponse(code = 400, message = ATTACH_400),
         @ApiResponse(code = 402, message = ATTACH_402),
         @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to attach to this task."),
         @ApiResponse(code = 404, message = "Not Found — task does not exist.")
@@ -1972,6 +1989,9 @@ public class TaskResource {
             example = "readme.txt"
         )
         @PathParam("filename") String filename,
+
+        @ApiParam(value = ATTACH_FIELD, example = "Contracts")
+        @QueryParam("field") String field,
 
         @ApiParam(
             value = "Attachment content (raw bytes). For images, the body is the image itself.",
