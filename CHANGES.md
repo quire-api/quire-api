@@ -1,5 +1,9 @@
 # Changelog
 
+## Dec 4, 2026
+
+- **Upload into a File field:** [upload a file](https://quire.io/dev/api/#operation--task-attach--taskOid---filename--post) with `?field={fieldName}` to add it to a task's File custom field, instead of its attachments.
+
 ## Nov 24, 2026
 
 - **Field `editable`:** `valueEditable` of a [field definition](https://quire.io/dev/api/#definition-FieldDefinition) is renamed to `editable`. The response still carries `valueEditable` for now, with the same value; switch to `editable`.
