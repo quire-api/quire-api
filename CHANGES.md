@@ -1,5 +1,10 @@
 # Changelog
 
+## Dec 7, 2026
+
+- **File field values:** a file in a File field has the shape of an entry of `attachments`: `createdAt` is an ISO 8601 string (was epoch milliseconds) and `createdBy` a user object (was an OID). A formula that returns files, and a task in a webhook, do the same.
+- **Formula values:** a formula that returns time logs, an approval, tags, an external team, favorites or comments gives them in the shape of the task's own field, or of [Get a comment](https://quire.io/dev/api/#operation--comment--commentOid--get), not in the stored form (epoch times, OIDs).
+
 ## Dec 4, 2026
 
 - **Upload into a File field:** [upload a file](https://quire.io/dev/api/#operation--task-attach--taskOid---filename--post) with `?field={fieldName}` to add it to a task's File custom field, instead of its attachments.
