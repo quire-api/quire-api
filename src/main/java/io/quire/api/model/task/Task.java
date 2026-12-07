@@ -115,9 +115,10 @@ public class Task extends SimpleTask {
 		+ "- Task: a list of `{oid, id}`.\n"
 		+ "- Date: `yyyy-MM-dd`, or `yyyy-MM-dd'T'HH:mm:ss'Z'` with a time.\n"
 		+ "- Duration: a number of seconds.\n"
-		+ "- Formula: its computed value.\n"
-		+ "- File: a list of attachments, each with an absolute `url` (as in "
-		+ "`attachments`), plus `type` and `createdAt` (epoch milliseconds).\n"
+		+ "- Formula: its computed value. Files, time logs, an approval, tags "
+		+ "and an external team take the shapes of the task's own fields, users "
+		+ "are user objects, and comments take the shape of a comment.\n"
+		+ "- File: a list of attachments, each as in `attachments`.\n"
 		+ "- Others (Text, Number, Money, Checkbox, Email, Hyperlink, …): "
 		+ "the value as set.",
 		position = 90)
