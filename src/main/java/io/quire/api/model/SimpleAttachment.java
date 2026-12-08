@@ -13,8 +13,12 @@ public class SimpleAttachment {
 
     @ApiModelProperty(
         value = "Absolute URL of this attachment. A file stored in Quire "
-              + "is under `https://quire.io/att/`; a file from an external "
-              + "storage, such as Google Drive, links to that service.",
+              + "is under `https://quire.io/att/`: to download it with your "
+              + "access token, insert `/api` after the host, e.g., "
+              + "`https://quire.io/api/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/image.png` "
+              + "(see [Download a file](#operation--att--type---ownerOid---key---name--get)). "
+              + "A file from an external storage, such as Google Drive, "
+              + "links to that service.",
         example = "https://quire.io/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/image.png"
     )
     public String getUrl() { return null; }

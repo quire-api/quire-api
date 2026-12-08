@@ -37,6 +37,8 @@ Content-Type: application/json
 
 Apart from the limits above, more than 500 requests in progress at once with the same access token from the same IP address
 also receive `429`, with `Retry-After: 30`. Wait for pending requests to complete before sending more.
+Likewise, at most 4 [file downloads](#operation--att--type---ownerOid---key---name--get) with the same access token
+run at once; another one receives `429`, with `Retry-After: 30`.
 
 To inspect current usage without consuming budget, call [`GET /rate-limit/id/{id}`](#operation--rate-limit-id--id--get)
 (or `/rate-limit/{oid}`). Calls to that endpoint are free — they never count against the quota.

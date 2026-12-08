@@ -13,9 +13,11 @@
 | 408  | Request Timeout        | The request took longer than 10 minutes to process. Retry later, or split it into smaller requests.
 | 409  | Conflict               | The request conflicts with the current state, such as creating something that already exists. `message` says what conflicts.
 | 413  | Content too large      | The request's content is larger than 1 MB, or a storage value is larger than 4 KiB. A file upload is limited by the plan instead (`402`).
+| 416  | Range Not Satisfiable  | The `Range` of a [file download](#operation--att--type---ownerOid---key---name--get) is past the end of the file.
 | 418  | Not valid JSON content | The request's content doesn't appear to be JSON.
 | 429  | Too Many Requests      | Exceeded the [rate limit](#rate-limits) for API calls, or sent too many requests at once. Carries a `Retry-After` header.
 | 500  | Internal Server Error  | There is an unexpected error.
+| 502  | Bad Gateway            | A [file](#operation--att--type---ownerOid---key---name--get) couldn't be read. Retry later.
 | 503  | Service Unavailable    | Server is down for maintenance.
 
 ## Error Responses
@@ -49,9 +51,11 @@ the body shape is this same envelope everywhere.
 | 408 | Request timeout.
 | 409 | Conflict.
 | 413 | Request too large.
+| 416 | Range not satisfiable.
 | 429 | Too many invocations (the [rate limit](#rate-limits)).
 | 469 | Quota exceeded, such as number of projects, number of members, and other plan limits. Returned with HTTP `402`.
 | 470 | Subscription expired. Returned with HTTP `402`.
 | 471 | Temporarily blocked; try again later. Returned with HTTP `403`.
 | 500 | General invocation error. Most likely, an internal error.
+| 502 | Bad gateway: a file couldn't be read.
 
