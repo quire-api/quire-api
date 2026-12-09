@@ -528,6 +528,8 @@ info:
 
     Apart from the limits above, more than 500 requests in progress at once with the same access token from the same IP address
     also receive `429`, with `Retry-After: 30`. Wait for pending requests to complete before sending more.
+    Likewise, at most 4 [file downloads](#operation--att--type---ownerOid---key---name--get) with the same access token
+    run at once; another one receives `429`, with `Retry-After: 30`.
 
     To inspect current usage without consuming budget, call [`GET /rate-limit/id/{id}`](#operation--rate-limit-id--id--get)
     (or `/rate-limit/{oid}`). Calls to that endpoint are free — they never count against the quota.
@@ -613,9 +615,11 @@ info:
     | 408  | Request Timeout        | The request took longer than 10 minutes to process. Retry later, or split it into smaller requests.
     | 409  | Conflict               | The request conflicts with the current state, such as creating something that already exists. `message` says what conflicts.
     | 413  | Content too large      | The request's content is larger than 1 MB, or a storage value is larger than 4 KiB. A file upload is limited by the plan instead (`402`).
+    | 416  | Range Not Satisfiable  | The `Range` of a [file download](#operation--att--type---ownerOid---key---name--get) is past the end of the file.
     | 418  | Not valid JSON content | The request's content doesn't appear to be JSON.
     | 429  | Too Many Requests      | Exceeded the [rate limit](#rate-limits) for API calls, or sent too many requests at once. Carries a `Retry-After` header.
     | 500  | Internal Server Error  | There is an unexpected error.
+    | 502  | Bad Gateway            | A [file](#operation--att--type---ownerOid---key---name--get) couldn't be read. Retry later.
     | 503  | Service Unavailable    | Server is down for maintenance.
 
     ## Error Responses
@@ -649,11 +653,13 @@ info:
     | 408 | Request timeout.
     | 409 | Conflict.
     | 413 | Request too large.
+    | 416 | Range not satisfiable.
     | 429 | Too many invocations (the [rate limit](#rate-limits)).
     | 469 | Quota exceeded, such as number of projects, number of members, and other plan limits. Returned with HTTP `402`.
     | 470 | Subscription expired. Returned with HTTP `402`.
     | 471 | Temporarily blocked; try again later. Returned with HTTP `403`.
     | 500 | General invocation error. Most likely, an internal error.
+    | 502 | Bad gateway: a file couldn't be read.
 
     # Quire MCP Server
 
@@ -1125,6 +1131,8 @@ info:
 host: quire.io
 basePath: /api
 tags:
+  - name: attachment
+    description: 'Download a file stored in Quire: an attachment, or a file in a File field.'
   - name: chat
     description: Chat channels.
   - name: comment
@@ -1162,6 +1170,89 @@ tags:
 schemes:
   - https
 paths:
+  /att/{type}/{ownerOid}/{key}/{name}:
+    get:
+      tags:
+        - attachment
+      summary: Download a file.
+      description: |-
+        Downloads the content of a file stored in Quire: an attachment of a task, a comment or a project, or a file in a task's File custom field.
+
+        **Where the URL comes from:** each entry of `attachments` (of a task, a comment or a project), and each file in a task's File custom field, has `name`, `length` (its size in bytes), `type` (`2` = stored in Quire) and `url`, e.g.
+
+        `https://quire.io/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/report.pdf`
+
+        **Request:** insert `/api` after the host of that `url`, and send a `GET` with your access token, as in any other call:
+
+        ```
+        curl -H "Authorization: Bearer {access_token}" -o report.pdf \
+          https://quire.io/api/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/report.pdf
+        ```
+
+        The four path values (`type`, `ownerOid`, `key`, `name`) are the four parts of the `url` after `/att/`. Copy them as they are, still percent-encoded: they can't be built from a task's OID or ID. There is no request body and no query parameter. The call changes nothing, so it is safe to repeat.
+
+        Only a `url` starting with `https://quire.io/att/` can be downloaded this way. A file from an external storage (`type` `1` Google Drive, `3` OneDrive, `4` Dropbox, `5` Box) links to that service: download it there. An image embedded in a description or a comment is not an attachment, and can't be downloaded this way.
+
+        **Response:** the file's bytes, not JSON. `Content-Type` is the file's type (e.g. `application/pdf`), `Content-Length` its size, and `Content-Disposition` its name. Don't read the body as text unless `Content-Type` says it is text.
+
+        - A part of the file: send `Range`, e.g. `Range: bytes=0-1048575` for the first 1 MiB. The response is `206` with `Content-Range`; a range past the end of the file is `416`.
+        - A file you already have: send `If-None-Match` with the `ETag` of an earlier response, or `If-Modified-Since`. The response is `304` with no body.
+
+        **Errors** are JSON, as in any other call, e.g. `{"code": 404, "message": "Not found."}`:
+
+        - `403`: you can't read what the file belongs to (the task, the comment or the project).
+        - `404`: no such file, or the path isn't an attachment's.
+        - `429`: over the rate limit, or 4 downloads with the same access token are already running. Wait the seconds `Retry-After` gives.
+        - `502`: the file couldn't be read. Retry later.
+
+        A download counts as one call against the rate limit, whatever the file's size.
+      operationId: downloadFile
+      produces:
+        - application/octet-stream
+      parameters:
+        - name: type
+          in: path
+          description: '1st part of the file''s `url` after `/att/`: the type of what the file belongs to, e.g. `Ta` (task), `Co` (comment), `Pr` (project). Copy it from the `url`.'
+          required: true
+          type: string
+          x-example: Ta
+        - name: ownerOid
+          in: path
+          description: '2nd part of the file''s `url` after `/att/`: the OID of what the file belongs to. It may differ from the OID of the task or comment that lists the file, so copy it from the `url`.'
+          required: true
+          type: string
+          x-example: sdcQOGgeUtyaFFzb9p0IwAgi
+        - name: key
+          in: path
+          description: '3rd part of the file''s `url` after `/att/`: the file''s key. Copy it from the `url`.'
+          required: true
+          type: string
+          x-example: qfqVmUtC
+        - name: name
+          in: path
+          description: 'Last part of the file''s `url`: the file name, percent-encoded as in the `url`, e.g. `My%20Report.pdf`. Copy it as it is.'
+          required: true
+          type: string
+          x-example: report.pdf
+      responses:
+        '200':
+          description: OK — the file's content.
+          schema:
+            type: file
+        '206':
+          description: Partial Content — the part asked by `Range`.
+        '304':
+          description: Not Modified — the file is the one you have.
+        '403':
+          description: Forbidden — caller can't read what the file belongs to.
+        '404':
+          description: Not Found — no such file, or not the URL of a file stored in Quire.
+        '416':
+          description: Range Not Satisfiable — `Range` is past the end of the file.
+        '429':
+          description: Too Many Requests — over the rate limit, or 4 downloads with this token already running.
+        '502':
+          description: Bad Gateway — the file couldn't be read. Retry later.
   /chat/id/{ownerType}/{ownerId}:
     post:
       tags:
@@ -13623,6 +13714,10 @@ definitions:
         description: (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers.
         additionalProperties:
           $ref: '#/definitions/Number'
+      multiple:
+        type: boolean
+        example: true
+        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       hidden:
         type: boolean
         example: false
@@ -13704,10 +13799,6 @@ definitions:
         description: (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those.
         items:
           $ref: '#/definitions/FieldConditionFormat'
-      multiple:
-        type: boolean
-        example: true
-        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       name:
         type: string
         example: Priority
@@ -13764,28 +13855,28 @@ definitions:
         type: string
         example: '2026-04-24T10:05:00.000Z'
         description: Timestamp (UTC, ISO 8601) of the last state transition.
-      category:
-        type: string
-        example: legal
-        description: Identifier of the approval category this approval belongs to. The default category has id `""`.
-      requester:
-        type: string
-        description: |-
-          OID of the user who originally requested approval. Preserved across subsequent approve / reject / change transitions.
-
-          For ID-based access, prefer `requesterRef`, which returns `{oid, id}`.
       approver:
         type: string
         description: |-
           OID of the user who most recently approved / rejected / requested changes — or, after a revoke rolled that decision back to `awaiting`, the user who revoked it. Omitted after a `request`.
 
           For ID-based access, prefer `approverRef`, which returns `{oid, id}`.
+      requester:
+        type: string
+        description: |-
+          OID of the user who originally requested approval. Preserved across subsequent approve / reject / change transitions.
+
+          For ID-based access, prefer `requesterRef`, which returns `{oid, id}`.
       requesterRef:
         description: Requester as `{oid, id}` — same shape as `?return=compact`. Recommended over `requester` for callers using ID-based access.
         $ref: '#/definitions/SimpleEntityWithId'
       approverRef:
         description: Approver as `{oid, id}` — same shape as `?return=compact`. Recommended over `approver` for callers using ID-based access. Present when `approver` is.
         $ref: '#/definitions/SimpleEntityWithId'
+      category:
+        type: string
+        example: legal
+        description: Identifier of the approval category this approval belongs to. The default category has id `""`.
       state:
         type: string
         example: awaiting
@@ -13886,7 +13977,7 @@ definitions:
       url:
         type: string
         example: https://quire.io/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/image.png
-        description: Absolute URL of this attachment. A file stored in Quire is under `https://quire.io/att/`; a file from an external storage, such as Google Drive, links to that service.
+        description: 'Absolute URL of this attachment. A file stored in Quire is under `https://quire.io/att/`: to download it with your access token, insert `/api` after the host, e.g., `https://quire.io/api/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/image.png` (see [Download a file](#operation--att--type---ownerOid---key---name--get)). A file from an external storage, such as Google Drive, links to that service.'
       length:
         type: integer
         format: int32
@@ -13930,10 +14021,42 @@ definitions:
           Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
         items:
           type: string
-      partner:
+      due:
         type: string
-        example: UI design team
-        description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
+        example: 2026-05-10T17:00Z
+        description: |-
+          (Optional) Due date/time in UTC.
+
+          - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+          - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+          Notes:
+          - Seconds are not supported.
+          - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+          - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+          - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
+      peekaboo:
+        type: object
+        example: 'true'
+        description: |-
+          (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
+
+          - `true`: Hide indefinitely (task and subtasks).
+          - positive integer up to 10000: Number of days to hide.
+          - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
+          - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
+          - `false`: Undo previous peekaboo.
+
+          When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
+      removeAssignees:
+        type: array
+        example: '["alice@example.com"]'
+        description: |-
+          (Optional) Assignees to remove (OID, ID, or email).
+
+          Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+        items:
+          type: string
       assignees:
         type: array
         example: '["me", "alice@example.com"]'
@@ -13946,6 +14069,10 @@ definitions:
           Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
         items:
           type: string
+      partner:
+        type: string
+        example: UI design team
+        description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
       start:
         type: string
         example: '2026-05-01'
@@ -13976,54 +14103,20 @@ definitions:
 
           A recurring task always has a `due`. If the task has none and `due` is omitted, it is derived from the recurrence: the nearest occurrence since today. The request is rejected if the derived due precedes `start`; specify `due` explicitly in that case.
         $ref: '#/definitions/Recurrence'
-      peekaboo:
-        type: object
-        example: 'true'
+      section:
+        type: boolean
+        example: true
+        description: (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied.
+      milestone:
+        type: boolean
+        example: true
+        description: (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too.
+      asUser:
+        type: boolean
+        example: true
         description: |-
-          (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
-
-          - `true`: Hide indefinitely (task and subtasks).
-          - positive integer up to 10000: Number of days to hide.
-          - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
-          - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
-          - `false`: Undo previous peekaboo.
-
-          When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
-      removeFollowers:
-        type: array
-        example: '["bob@example.com"]'
-        description: |-
-          (Optional) Followers to remove (OID, ID, or email).
-
-          Special values:
-          - `"me"`: the current user
-          - `"inherit"`: remove followers that were inherited from the parent task
-          - `"app"`: the application
-
-          App follower syntax:
-          - `app|team` or `app|team|channel`
-          - `app|/path` → appended to the hook URL.
-
-          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-        items:
-          type: string
-      addFollowers:
-        type: array
-        example: '["me"]'
-        description: |-
-          (Optional) Followers to add (OID, ID, or email).
-          Special values:
-          - "me": the current user
-          - "inherit": include followers of the parent task
-          - "app": the application follows (receives notifications)
-
-          App follower syntax:
-          - `app|team` or `app|team|channel`
-          - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-
-          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-        items:
-          type: string
+          (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
+          Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
       followers:
         type: array
         example: '["bob@example.com"]'
@@ -14042,34 +14135,6 @@ definitions:
           With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
         items:
           type: string
-      due:
-        type: string
-        example: 2026-05-10T17:00Z
-        description: |-
-          (Optional) Due date/time in UTC.
-
-          - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-          - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-          Notes:
-          - Seconds are not supported.
-          - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-          - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-          - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
-      section:
-        type: boolean
-        example: true
-        description: (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied.
-      milestone:
-        type: boolean
-        example: true
-        description: (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too.
-      asUser:
-        type: boolean
-        example: true
-        description: |-
-          (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
-          Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
       successors:
         type: array
         example: '["#13"]'
@@ -14126,13 +14191,39 @@ definitions:
           Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
         items:
           type: string
-      removeAssignees:
+      addFollowers:
         type: array
-        example: '["alice@example.com"]'
+        example: '["me"]'
         description: |-
-          (Optional) Assignees to remove (OID, ID, or email).
+          (Optional) Followers to add (OID, ID, or email).
+          Special values:
+          - "me": the current user
+          - "inherit": include followers of the parent task
+          - "app": the application follows (receives notifications)
 
-          Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+          App follower syntax:
+          - `app|team` or `app|team|channel`
+          - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+
+          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+        items:
+          type: string
+      removeFollowers:
+        type: array
+        example: '["bob@example.com"]'
+        description: |-
+          (Optional) Followers to remove (OID, ID, or email).
+
+          Special values:
+          - `"me"`: the current user
+          - `"inherit"`: remove followers that were inherited from the parent task
+          - `"app"`: the application
+
+          App follower syntax:
+          - `app|team` or `app|team|channel`
+          - `app|/path` → appended to the hook URL.
+
+          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
         items:
           type: string
       addSuccessors:
@@ -14205,14 +14296,14 @@ definitions:
         type: string
         example: 2MmYOpJH_ZLeehIjjytH1Rwr
         description: OID of the task to include or exclude. A task is skipped if it doesn't exist, if it isn't under the sublist's owner, or, for a sublist shared with an external team, if it isn't shared with that team.
-      single:
-        type: boolean
-        example: false
-        description: 'Whether the operation applies only to the specified task. Default: false — the task and all its descendants are included or excluded, and earlier includes or excludes of its descendants are cleared. With true, only the task itself changes; its subtasks keep their current state.'
       exclude:
         type: boolean
         example: false
         description: 'Whether to exclude the task. Default: false (include).'
+      single:
+        type: boolean
+        example: false
+        description: 'Whether the operation applies only to the specified task. Default: false — the task and all its descendants are included or excluded, and earlier includes or excludes of its descendants are cleared. With true, only the task itself changes; its subtasks keep their current state.'
   Chat:
     type: object
     properties:
@@ -14248,15 +14339,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -14328,15 +14419,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -14477,10 +14568,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -14529,6 +14616,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       name:
         type: string
         example: Highlight 101
@@ -14599,10 +14690,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -14651,6 +14738,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       name:
         type: string
         example: Highlight 101
@@ -14720,10 +14811,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -14772,6 +14859,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       name:
         type: string
         example: Highlight 101
@@ -14825,10 +14916,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -14877,6 +14964,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       name:
         type: string
         example: Highlight 101
@@ -15057,10 +15148,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -15109,6 +15196,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       name:
         type: string
         example: Highlight 101
@@ -15134,16 +15225,16 @@ definitions:
         example: false
         position: 16
         description: '(Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field''s `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`.'
-      start:
-        type: string
-        example: '2024-01-02'
-        position: 50
-        description: '(Optional) Target start date: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`.'
       due:
         type: string
         example: '2024-05-25'
         position: 50
         description: '(Optional) Target due date: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`.'
+      start:
+        type: string
+        example: '2024-01-02'
+        position: 50
+        description: '(Optional) Target start date: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`.'
       members:
         type: array
         example: '["me", "john"]'
@@ -15203,10 +15294,38 @@ definitions:
           Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
         items:
           type: string
-      partner:
+      due:
         type: string
-        example: UI design team
-        description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, such as `null`, is rejected with `400`.'
+        example: 2026-05-10T17:00Z
+        description: |-
+          (Optional) Due date/time in UTC.
+
+          - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+          - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+          Notes:
+          - Seconds are not supported.
+          - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+          - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+      peekaboo:
+        type: object
+        example: true
+        description: |-
+          (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
+
+          - `true`: Hide indefinitely.
+          - positive integer up to 10000: Number of days to hide.
+          - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
+          - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
+          - `false`: Cancel previous peekaboo.
+
+          When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
+
+          Default: false.
+        anyOf:
+          - type: boolean
+          - type: integer
+          - type: string
       assignees:
         type: array
         example:
@@ -15220,6 +15339,10 @@ definitions:
           Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
         items:
           type: string
+      partner:
+        type: string
+        example: UI design team
+        description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, such as `null`, is rejected with `400`.'
       start:
         type: string
         example: '2026-05-01'
@@ -15250,25 +15373,20 @@ definitions:
 
           A recurring task always has a `due`. If `due` is omitted, it is derived from the recurrence: the nearest occurrence since today. The request is rejected if the derived due precedes `start`; specify `due` explicitly in that case.
         $ref: '#/definitions/Recurrence'
-      peekaboo:
-        type: object
+      section:
+        type: boolean
+        example: true
+        description: '(Optional) Whether this task is a section. Default: false.'
+      milestone:
+        type: boolean
+        example: true
+        description: '(Optional) Whether this task is a milestone. Default: false.'
+      asUser:
+        type: boolean
         example: true
         description: |-
-          (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
-
-          - `true`: Hide indefinitely.
-          - positive integer up to 10000: Number of days to hide.
-          - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
-          - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
-          - `false`: Cancel previous peekaboo.
-
-          When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
-
-          Default: false.
-        anyOf:
-          - type: boolean
-          - type: integer
-          - type: string
+          (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
+          Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`.
       followers:
         type: array
         example:
@@ -15285,33 +15403,6 @@ definitions:
           - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
         items:
           type: string
-      due:
-        type: string
-        example: 2026-05-10T17:00Z
-        description: |-
-          (Optional) Due date/time in UTC.
-
-          - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-          - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-          Notes:
-          - Seconds are not supported.
-          - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-          - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-      section:
-        type: boolean
-        example: true
-        description: '(Optional) Whether this task is a section. Default: false.'
-      milestone:
-        type: boolean
-        example: true
-        description: '(Optional) Whether this task is a milestone. Default: false.'
-      asUser:
-        type: boolean
-        example: true
-        description: |-
-          (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
-          Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`.
       successors:
         type: array
         example: '["#13"]'
@@ -15413,15 +15504,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -15481,15 +15572,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -15533,15 +15624,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -15613,15 +15704,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -15665,19 +15756,6 @@ definitions:
         type: string
         example: '42'
         description: 'Palette color index. Format: two digits `[0-5][0-7]` (first = row 0-5, second = column 0-7). Examples: `00`, `13`, `57`. NOT a CSS hex color.'
-      op:
-        type: string
-        example: '>='
-        description: (Value fields) Comparison operator.
-        enum:
-          - '>='
-          - '>'
-          - <=
-          - <
-          - '='
-          - '!='
-          - between
-          - notBetween
       when:
         type: string
         example: today
@@ -15693,6 +15771,19 @@ definitions:
           - lastWeek
           - thisWeek
           - nextWeek
+      op:
+        type: string
+        example: '>='
+        description: (Value fields) Comparison operator.
+        enum:
+          - '>='
+          - '>'
+          - <=
+          - <
+          - '='
+          - '!='
+          - between
+          - notBetween
       first:
         example: '100'
         description: (Value fields) First operand. For `duration`, must be an integer number of seconds.
@@ -15724,6 +15815,10 @@ definitions:
         description: '(`lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. Example: `{"abc123": 1, "def456": 2}`.'
         additionalProperties:
           $ref: '#/definitions/Number'
+      multiple:
+        type: boolean
+        example: true
+        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       hidden:
         type: boolean
         example: false
@@ -15805,10 +15900,6 @@ definitions:
         description: '(Optional) Conditional-format rules. Applicable to `date` (date rules use `when`) and to `number`/`money`/`duration`/`lookup` (value rules use `op`/`first`/`second`). A `formula` is resolved by its `resultType`: `date` → date rules, `number`/`money`/`duration` → value rules.'
         items:
           $ref: '#/definitions/FieldConditionFormat'
-      multiple:
-        type: boolean
-        example: true
-        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       editable:
         type: boolean
         example: true
@@ -15864,6 +15955,10 @@ definitions:
         description: '(`lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. Example: `{"abc123": 1, "def456": 2}`.'
         additionalProperties:
           $ref: '#/definitions/Number'
+      multiple:
+        type: boolean
+        example: true
+        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       hidden:
         type: boolean
         example: false
@@ -15945,10 +16040,6 @@ definitions:
         description: '(Optional) Conditional-format rules. Applicable to `date` (date rules use `when`) and to `number`/`money`/`duration`/`lookup` (value rules use `op`/`first`/`second`). A `formula` is resolved by its `resultType`: `date` → date rules, `number`/`money`/`duration` → value rules.'
         items:
           $ref: '#/definitions/FieldConditionFormat'
-      multiple:
-        type: boolean
-        example: true
-        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       editable:
         type: boolean
         example: true
@@ -16020,15 +16111,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -16094,15 +16185,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -16158,15 +16249,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -16236,15 +16327,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -16359,24 +16450,24 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
         description: Object identifier (OID), a UUID-like unique string.
-      archivedAt:
+      due:
         type: string
-        example: '2018-12-22T02:06:58.158Z'
+        example: '2024-05-25'
         position: 50
-        description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
+        description: Target due date for this project, `yyyy-MM-dd`. Omitted if not set.
       start:
         type: string
         example: '2024-01-02'
@@ -16387,11 +16478,11 @@ definitions:
         example: '2018-12-22T02:06:58.158Z'
         position: 50
         description: Timestamp (UTC, ISO 8601) when this record was last edited.
-      due:
+      archivedAt:
         type: string
-        example: '2024-05-25'
+        example: '2018-12-22T02:06:58.158Z'
         position: 50
-        description: Target due date for this project, `yyyy-MM-dd`. Omitted if not set.
+        description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
       publicAt:
         type: string
         example: '2018-12-22T02:06:58.158Z'
@@ -16437,6 +16528,13 @@ definitions:
         type: string
         example: 9.0.0
         description: Version of the export format.
+      partners:
+        type: array
+        description: The project's external teams. Omitted when the user is in an external team.
+        items:
+          type: object
+          additionalProperties:
+            type: object
       tasks:
         type: array
         description: Root tasks matching `?status=`. Each carries its subtasks under `tasks`, and its `comments` and `reminders`.
@@ -16462,13 +16560,6 @@ definitions:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
         description: Object identifier (OID), a UUID-like unique string.
-      partners:
-        type: array
-        description: The project's external teams. Omitted when the user is in an external team.
-        items:
-          type: object
-          additionalProperties:
-            type: object
       reminders:
         type: array
         description: The project's reminders that aren't on a task; a task's reminders are under that task. Omitted if none.
@@ -16578,15 +16669,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -16595,11 +16686,11 @@ definitions:
         position: 9
         description: Subscription details for this project.
         $ref: '#/definitions/Subscription'
-      archivedAt:
+      due:
         type: string
-        example: '2018-12-22T02:06:58.158Z'
+        example: '2024-05-25'
         position: 50
-        description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
+        description: Target due date for this project, `yyyy-MM-dd`. Omitted if not set.
       start:
         type: string
         example: '2024-01-02'
@@ -16610,11 +16701,11 @@ definitions:
         example: '2018-12-22T02:06:58.158Z'
         position: 50
         description: Timestamp (UTC, ISO 8601) when this record was last edited.
-      due:
+      archivedAt:
         type: string
-        example: '2024-05-25'
+        example: '2018-12-22T02:06:58.158Z'
         position: 50
-        description: Target due date for this project, `yyyy-MM-dd`. Omitted if not set.
+        description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
       publicAt:
         type: string
         example: '2018-12-22T02:06:58.158Z'
@@ -16673,16 +16764,16 @@ definitions:
   RateLimitBucket:
     type: object
     properties:
-      limit:
-        type: integer
-        format: int32
-        example: 1250
-        description: 'Maximum number of calls allowed in this window, as enforced: during a trial, that of the plan before the trial. `-1` indicates no limit.'
       remaining:
         type: integer
         format: int32
         example: 1208
         description: 'Remaining calls: `max(limit - used, 0)`, or `-1` if unlimited.'
+      limit:
+        type: integer
+        format: int32
+        example: 1250
+        description: 'Maximum number of calls allowed in this window, as enforced: during a trial, that of the plan before the trial. `-1` indicates no limit.'
       used:
         type: integer
         format: int32
@@ -16696,6 +16787,29 @@ definitions:
   Recurrence:
     type: object
     properties:
+      freq:
+        type: string
+        example: weekly
+        description: |-
+          Recurrence frequency. Besides it:
+
+          - `weekly` needs `byweekday`.
+          - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
+          - `yearly` needs `bymonth`, plus what `monthly` needs.
+
+          A property that doesn't apply to `freq` is ignored.
+
+          Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
+        enum:
+          - daily
+          - weekly
+          - monthly
+          - yearly
+      interval:
+        type: integer
+        format: int32
+        example: 1
+        description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
       byweekday:
         type: array
         example: '[1,3]'
@@ -16732,29 +16846,6 @@ definitions:
         type: boolean
         example: true
         description: 'With `daily`: whether to repeat relative to the last completion date. Default: `false` when omitted or null. Ignored otherwise.'
-      freq:
-        type: string
-        example: weekly
-        description: |-
-          Recurrence frequency. Besides it:
-
-          - `weekly` needs `byweekday`.
-          - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
-          - `yearly` needs `bymonth`, plus what `monthly` needs.
-
-          A property that doesn't apply to `freq` is ignored.
-
-          Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
-        enum:
-          - daily
-          - weekly
-          - monthly
-          - yearly
-      interval:
-        type: integer
-        format: int32
-        example: 1
-        description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
       until:
         type: string
         example: '2020-12-22'
@@ -16767,6 +16858,29 @@ definitions:
         type: string
         example: j47xvxul26
         description: Identifier for the recurrence series this task belongs to. Tasks that share the same seriesId are part of the same recurring series.
+      freq:
+        type: string
+        example: weekly
+        description: |-
+          Recurrence frequency. Besides it:
+
+          - `weekly` needs `byweekday`.
+          - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
+          - `yearly` needs `bymonth`, plus what `monthly` needs.
+
+          A property that doesn't apply to `freq` is ignored.
+
+          Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
+        enum:
+          - daily
+          - weekly
+          - monthly
+          - yearly
+      interval:
+        type: integer
+        format: int32
+        example: 1
+        description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
       byweekday:
         type: array
         example: '[1,3]'
@@ -16803,29 +16917,6 @@ definitions:
         type: boolean
         example: true
         description: 'With `daily`: whether to repeat relative to the last completion date. Default: `false` when omitted or null. Ignored otherwise.'
-      freq:
-        type: string
-        example: weekly
-        description: |-
-          Recurrence frequency. Besides it:
-
-          - `weekly` needs `byweekday`.
-          - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
-          - `yearly` needs `bymonth`, plus what `monthly` needs.
-
-          A property that doesn't apply to `freq` is ignored.
-
-          Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
-        enum:
-          - daily
-          - weekly
-          - monthly
-          - yearly
-      interval:
-        type: integer
-        format: int32
-        example: 1
-        description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
       until:
         type: string
         example: '2020-12-22'
@@ -16964,15 +17055,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -17007,7 +17098,7 @@ definitions:
       url:
         type: string
         example: https://quire.io/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/image.png
-        description: Absolute URL of this attachment. A file stored in Quire is under `https://quire.io/att/`; a file from an external storage, such as Google Drive, links to that service.
+        description: 'Absolute URL of this attachment. A file stored in Quire is under `https://quire.io/att/`: to download it with your access token, insert `/api` after the host, e.g., `https://quire.io/api/att/Ta/sdcQOGgeUtyaFFzb9p0IwAgi/qfqVmUtC/image.png` (see [Download a file](#operation--att--type---ownerOid---key---name--get)). A file from an external storage, such as Google Drive, links to that service.'
       length:
         type: integer
         format: int32
@@ -17039,15 +17130,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -17134,15 +17225,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -17156,16 +17247,16 @@ definitions:
         example: false
         position: 50
         description: Whether every task belongs to this sublist by default. If `true`, every task of the owner is in it except the excluded ones (with their subtasks); if `false`, only the included tasks are, with their subtasks.
-      start:
-        type: string
-        example: '2024-01-02'
-        position: 50
-        description: Target start date for this record, `yyyy-MM-dd`. Omitted if not set.
       due:
         type: string
         example: '2024-05-25'
         position: 50
         description: Target due date for this record, `yyyy-MM-dd`. Omitted if not set.
+      start:
+        type: string
+        example: '2024-01-02'
+        position: 50
+        description: Target start date for this record, `yyyy-MM-dd`. Omitted if not set.
       archivedAt:
         type: string
         example: '2020-02-22T02:06:58.158Z'
@@ -17217,15 +17308,15 @@ definitions:
         type: string
         example: my_id
         description: Identifier for this record.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       name:
         type: string
         example: Foo
@@ -17237,10 +17328,6 @@ definitions:
   Subscription:
     type: object
     properties:
-      plan:
-        type: string
-        example: Professional
-        description: Plan name (e.g., Free, Professional, Premium, Enterprise).
       due:
         type: string
         example: '2038-02-22T02:06:58Z'
@@ -17249,6 +17336,10 @@ definitions:
         type: boolean
         example: false
         description: Whether the subscription is expired. Available only when a due date is present.
+      plan:
+        type: string
+        example: Professional
+        description: Plan name (e.g., Free, Professional, Premium, Enterprise).
   Tag:
     type: object
     properties:
@@ -17298,6 +17389,11 @@ definitions:
           For ID-based access, prefer `successorRefs`, which returns `{oid, id}` pairs.
         items:
           type: string
+      predecessorRefs:
+        type: array
+        description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
+        items:
+          $ref: '#/definitions/TaskRef'
       predecessors:
         type: array
         example: '["#17", "#66", "#91"]'
@@ -17310,11 +17406,6 @@ definitions:
       successorRefs:
         type: array
         description: Successors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `successors` for callers using ID-based access.
-        items:
-          $ref: '#/definitions/TaskRef'
-      predecessorRefs:
-        type: array
-        description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
         items:
           $ref: '#/definitions/TaskRef'
       oid:
@@ -17377,16 +17468,16 @@ definitions:
         position: 4
         description: 'Task status as `{value, name, color}`, e.g. `{"value": 0, "name": "To-do", "color": "50"}`. A `value` of `100` or more means the task is completed.'
         $ref: '#/definitions/TaskStatus'
-      start:
-        type: string
-        example: '2026-05-01'
-        position: 4
-        description: 'Start date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-01T09:30Z`). Omitted if not set.'
       due:
         type: string
         example: '2026-05-10'
         position: 4
         description: 'Due date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-10T17:00Z`). Omitted if not set.'
+      start:
+        type: string
+        example: '2026-05-01'
+        position: 4
+        description: 'Start date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-01T09:30Z`). Omitted if not set.'
       priority:
         position: 4
         description: 'Task priority as `{value, name}`, e.g. `{"value": 0, "name": "Medium"}`: `-1` Low, `0` Medium, `1` High, `2` Urgent.'
@@ -17417,17 +17508,17 @@ definitions:
         example: 99
         position: 6
         description: Indicates the display order of this task in the board view. A smaller value means the task appears earlier. This field is only relevant in board view and has no meaning elsewhere.
+      cover:
+        type: string
+        example: qfqVmUtC
+        position: 8
+        description: The ID of the attachment used as the cover image for this task.
       attachments:
         type: array
         position: 8
         description: The list of files attached to this task.
         items:
           $ref: '#/definitions/Attachment'
-      cover:
-        type: string
-        example: qfqVmUtC
-        position: 8
-        description: The ID of the attachment used as the cover image for this task.
       childCount:
         type: integer
         format: int32
@@ -17460,16 +17551,16 @@ definitions:
         description: The list of users who are following this task, each as `{oid, id, name}`.
         items:
           $ref: '#/definitions/TaskUser'
-      mutes:
-        type: array
-        position: 60
-        description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
-        items:
-          $ref: '#/definitions/TaskUser'
       favorites:
         type: array
         position: 60
         description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
+        items:
+          $ref: '#/definitions/TaskUser'
+      mutes:
+        type: array
+        position: 60
+        description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
         items:
           $ref: '#/definitions/TaskUser'
       sourceRef:
@@ -17648,6 +17739,11 @@ definitions:
           For ID-based access, prefer `successorRefs`, which returns `{oid, id}` pairs.
         items:
           type: string
+      predecessorRefs:
+        type: array
+        description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
+        items:
+          $ref: '#/definitions/TaskRef'
       predecessors:
         type: array
         example: '["#17", "#66", "#91"]'
@@ -17660,11 +17756,6 @@ definitions:
       successorRefs:
         type: array
         description: Successors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `successors` for callers using ID-based access.
-        items:
-          $ref: '#/definitions/TaskRef'
-      predecessorRefs:
-        type: array
-        description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
         items:
           $ref: '#/definitions/TaskRef'
       oid:
@@ -17727,16 +17818,16 @@ definitions:
         position: 4
         description: 'Task status as `{value, name, color}`, e.g. `{"value": 0, "name": "To-do", "color": "50"}`. A `value` of `100` or more means the task is completed.'
         $ref: '#/definitions/TaskStatus'
-      start:
-        type: string
-        example: '2026-05-01'
-        position: 4
-        description: 'Start date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-01T09:30Z`). Omitted if not set.'
       due:
         type: string
         example: '2026-05-10'
         position: 4
         description: 'Due date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-10T17:00Z`). Omitted if not set.'
+      start:
+        type: string
+        example: '2026-05-01'
+        position: 4
+        description: 'Start date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-01T09:30Z`). Omitted if not set.'
       priority:
         position: 4
         description: 'Task priority as `{value, name}`, e.g. `{"value": 0, "name": "Medium"}`: `-1` Low, `0` Medium, `1` High, `2` Urgent.'
@@ -17767,17 +17858,17 @@ definitions:
         example: 99
         position: 6
         description: Indicates the display order of this task in the board view. A smaller value means the task appears earlier. This field is only relevant in board view and has no meaning elsewhere.
+      cover:
+        type: string
+        example: qfqVmUtC
+        position: 8
+        description: The ID of the attachment used as the cover image for this task.
       attachments:
         type: array
         position: 8
         description: The list of files attached to this task.
         items:
           $ref: '#/definitions/Attachment'
-      cover:
-        type: string
-        example: qfqVmUtC
-        position: 8
-        description: The ID of the attachment used as the cover image for this task.
       childCount:
         type: integer
         format: int32
@@ -17810,16 +17901,16 @@ definitions:
         description: The list of users who are following this task, each as `{oid, id, name}`.
         items:
           $ref: '#/definitions/TaskUser'
-      mutes:
-        type: array
-        position: 60
-        description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
-        items:
-          $ref: '#/definitions/TaskUser'
       favorites:
         type: array
         position: 60
         description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
+        items:
+          $ref: '#/definitions/TaskUser'
+      mutes:
+        type: array
+        position: 60
+        description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
         items:
           $ref: '#/definitions/TaskUser'
       sourceRef:
@@ -17918,6 +18009,11 @@ definitions:
           For ID-based access, prefer `successorRefs`, which returns `{oid, id}` pairs.
         items:
           type: string
+      predecessorRefs:
+        type: array
+        description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
+        items:
+          $ref: '#/definitions/TaskRef'
       predecessors:
         type: array
         example: '["#17", "#66", "#91"]'
@@ -17930,11 +18026,6 @@ definitions:
       successorRefs:
         type: array
         description: Successors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `successors` for callers using ID-based access.
-        items:
-          $ref: '#/definitions/TaskRef'
-      predecessorRefs:
-        type: array
-        description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
         items:
           $ref: '#/definitions/TaskRef'
       oid:
@@ -17997,16 +18088,16 @@ definitions:
         position: 4
         description: 'Task status as `{value, name, color}`, e.g. `{"value": 0, "name": "To-do", "color": "50"}`. A `value` of `100` or more means the task is completed.'
         $ref: '#/definitions/TaskStatus'
-      start:
-        type: string
-        example: '2026-05-01'
-        position: 4
-        description: 'Start date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-01T09:30Z`). Omitted if not set.'
       due:
         type: string
         example: '2026-05-10'
         position: 4
         description: 'Due date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-10T17:00Z`). Omitted if not set.'
+      start:
+        type: string
+        example: '2026-05-01'
+        position: 4
+        description: 'Start date, in UTC: `yyyy-MM-dd` for a date without a time, or `yyyy-MM-dd''T''HH:mm''Z''` with one (e.g. `2026-05-01T09:30Z`). Omitted if not set.'
       priority:
         position: 4
         description: 'Task priority as `{value, name}`, e.g. `{"value": 0, "name": "Medium"}`: `-1` Low, `0` Medium, `1` High, `2` Urgent.'
@@ -18037,17 +18128,17 @@ definitions:
         example: 99
         position: 6
         description: Indicates the display order of this task in the board view. A smaller value means the task appears earlier. This field is only relevant in board view and has no meaning elsewhere.
+      cover:
+        type: string
+        example: qfqVmUtC
+        position: 8
+        description: The ID of the attachment used as the cover image for this task.
       attachments:
         type: array
         position: 8
         description: The list of files attached to this task.
         items:
           $ref: '#/definitions/Attachment'
-      cover:
-        type: string
-        example: qfqVmUtC
-        position: 8
-        description: The ID of the attachment used as the cover image for this task.
       childCount:
         type: integer
         format: int32
@@ -18080,16 +18171,16 @@ definitions:
         description: The list of users who are following this task, each as `{oid, id, name}`.
         items:
           $ref: '#/definitions/TaskUser'
-      mutes:
-        type: array
-        position: 60
-        description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
-        items:
-          $ref: '#/definitions/TaskUser'
       favorites:
         type: array
         position: 60
         description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
+        items:
+          $ref: '#/definitions/TaskUser'
+      mutes:
+        type: array
+        position: 60
+        description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
         items:
           $ref: '#/definitions/TaskUser'
       sourceRef:
@@ -18232,14 +18323,14 @@ definitions:
   UpdateChatBody:
     type: object
     properties:
-      removeFollowers:
+      followers:
         type: array
-        example: '["bob@example.com"]'
+        example: '["me"]'
         description: |-
-          (Optional) Followers (OID, ID, or email) to remove. A removed user who follows the project is also muted (added to `mutes`), so they stop getting notifications about it.
+          (Optional) Followers (OID, ID, or email) to replace the current followers.
 
           - `"me"` — the current user.
-          - `"app"` — the application.
+          - `"app"` — the application follows (receives notifications).
 
           App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -18260,14 +18351,14 @@ definitions:
           With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
         items:
           type: string
-      followers:
+      removeFollowers:
         type: array
-        example: '["me"]'
+        example: '["bob@example.com"]'
         description: |-
-          (Optional) Followers (OID, ID, or email) to replace the current followers.
+          (Optional) Followers (OID, ID, or email) to remove. A removed user who follows the project is also muted (added to `mutes`), so they stop getting notifications about it.
 
           - `"me"` — the current user.
-          - `"app"` — the application follows (receives notifications).
+          - `"app"` — the application.
 
           App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -18282,10 +18373,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -18334,6 +18421,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       archived:
         type: boolean
         example: true
@@ -18373,10 +18464,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -18425,6 +18512,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       archived:
         type: boolean
         example: true
@@ -18441,16 +18532,14 @@ definitions:
   UpdateDocBody:
     type: object
     properties:
-      removeFollowers:
+      followers:
         type: array
-        example: '["bob@example.com"]'
+        example: '["me"]'
         description: |-
-          (Optional) Followers (OID, ID, or email) to remove. A removed user who follows the project is also muted (added to `mutes`), so they stop getting notifications about it.
-
-          Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents.
+          (Optional) Followers (OID, ID, or email) to replace the current followers. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents.
 
           - `"me"` — the current user.
-          - `"app"` — the application.
+          - `"app"` — the application follows (receives notifications).
 
           App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -18473,14 +18562,16 @@ definitions:
           With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
         items:
           type: string
-      followers:
+      removeFollowers:
         type: array
-        example: '["me"]'
+        example: '["bob@example.com"]'
         description: |-
-          (Optional) Followers (OID, ID, or email) to replace the current followers. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents.
+          (Optional) Followers (OID, ID, or email) to remove. A removed user who follows the project is also muted (added to `mutes`), so they stop getting notifications about it.
+
+          Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents.
 
           - `"me"` — the current user.
-          - `"app"` — the application follows (receives notifications).
+          - `"app"` — the application.
 
           App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -18495,10 +18586,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -18547,6 +18634,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       archived:
         type: boolean
         example: true
@@ -18585,6 +18676,10 @@ definitions:
         description: (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map.
         additionalProperties:
           $ref: '#/definitions/Number'
+      multiple:
+        type: boolean
+        example: true
+        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       hidden:
         type: boolean
         example: false
@@ -18666,10 +18761,6 @@ definitions:
         description: (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule.
         items:
           $ref: '#/definitions/FieldConditionFormat'
-      multiple:
-        type: boolean
-        example: true
-        description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
       type:
         type: string
         example: number
@@ -18717,10 +18808,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -18769,6 +18856,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       archived:
         type: boolean
         example: true
@@ -18789,10 +18880,12 @@ definitions:
         type: string
         example: '**Great** organization to start with.'
         description: (Optional) New description for this organization (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. Needs an admin of the organization.
-      removeFollowers:
+      followers:
         type: array
         description: |-
-          (Optional) Followers to remove from this organization (OID, ID, or email).
+          (Optional) Followers to replace the current followers of this organization (OID, ID, or email).
+          This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
+
           Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
 
           Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access.
@@ -18815,12 +18908,10 @@ definitions:
           Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access.
         items:
           type: string
-      followers:
+      removeFollowers:
         type: array
         description: |-
-          (Optional) Followers to replace the current followers of this organization (OID, ID, or email).
-          This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
-
+          (Optional) Followers to remove from this organization (OID, ID, or email).
           Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
 
           Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access.
@@ -18841,25 +18932,28 @@ definitions:
         type: string
         example: '**Great** project to start with.'
         description: (Optional) New description for this project (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      archived:
-        type: boolean
-        example: true
-        description: (Optional) Archive toggle. Specify true to archive this project; specify false to unarchive.
+      due:
+        type: string
+        example: '2024-05-25'
+        description: '(Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
       start:
         type: string
         example: '2024-01-02'
         description: '(Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
-      removeFollowers:
+      followers:
         type: array
         description: |-
-          (Optional) Followers to remove from this project (OID, ID, or email).
+          (Optional) Followers to replace the current followers of this project (OID, ID, or email).
+          This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
+
           Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
 
           With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`.
         items:
           type: string
         example:
-          - aBuz4MwfZ5CasOae6stnFa2f
+          - tzufRLqCnud74dARyDSvjWDl
+          - app
       addFollowers:
         type: array
         description: |-
@@ -18879,24 +18973,21 @@ definitions:
           type: string
         example:
           - sfsvLbDVPvi1QMf2GkDn7VSy
-      followers:
+      removeFollowers:
         type: array
         description: |-
-          (Optional) Followers to replace the current followers of this project (OID, ID, or email).
-          This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
-
+          (Optional) Followers to remove from this project (OID, ID, or email).
           Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
 
           With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`.
         items:
           type: string
         example:
-          - tzufRLqCnud74dARyDSvjWDl
-          - app
-      due:
-        type: string
-        example: '2024-05-25'
-        description: '(Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
+          - aBuz4MwfZ5CasOae6stnFa2f
+      archived:
+        type: boolean
+        example: true
+        description: (Optional) Archive toggle. Specify true to archive this project; specify false to unarchive.
       name:
         type: string
         example: My Project
@@ -18957,14 +19048,6 @@ definitions:
   UpdateSublistBody:
     type: object
     properties:
-      start:
-        type: string
-        example: '2024-01-02'
-        description: '(Optional) Target start date for this record: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`.'
-      due:
-        type: string
-        example: '2024-05-25'
-        description: '(Optional) Target due date for this record: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`.'
       changes:
         type: array
         example: '[{"task": "2MmYOpJH_ZLeehIjjytH1Rwr"}, {"task": "q8Rn1zX5bKcT0wGvJmLd3PaE", "exclude": true}]'
@@ -18984,6 +19067,14 @@ definitions:
           ```
         items:
           $ref: '#/definitions/Change'
+      due:
+        type: string
+        example: '2024-05-25'
+        description: '(Optional) Target due date for this record: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`.'
+      start:
+        type: string
+        example: '2024-01-02'
+        description: '(Optional) Target start date for this record: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`.'
       private:
         type: boolean
         example: false
@@ -18992,10 +19083,6 @@ definitions:
         type: string
         example: '**Great** record to start with.'
         description: (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
-      iconColor:
-        type: string
-        example: '37'
-        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       image:
         type: string
         example: icon-view-kanban
@@ -19044,6 +19131,10 @@ definitions:
           - icon-view-insight
           - icon-view-dashboard
           - icon-square-dotted-o
+      iconColor:
+        type: string
+        example: '37'
+        description: '(Optional) Icon color index from Quire''s predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color.'
       archived:
         type: boolean
         example: true
@@ -19092,10 +19183,47 @@ definitions:
           Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
         items:
           type: string
-      partner:
+      due:
         type: string
-        example: UI design team
-        description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
+        example: 2026-05-10T17:00Z
+        description: |-
+          (Optional) Due date/time in UTC.
+
+          - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+          - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+          Notes:
+          - Seconds are not supported.
+          - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+          - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+          - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
+      peekaboo:
+        type: object
+        example: true
+        description: |-
+          (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
+
+          - `true`: Hide indefinitely (task and subtasks).
+          - positive integer up to 10000: Number of days to hide.
+          - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
+          - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
+          - `false`: Undo previous peekaboo.
+
+          When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
+        anyOf:
+          - type: boolean
+          - type: integer
+          - type: string
+      removeAssignees:
+        type: array
+        example:
+          - Job4NSW9xK6Owcke8iKj7zyH
+        description: |-
+          (Optional) Assignees to remove (OID, ID, or email).
+
+          Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+        items:
+          type: string
       assignees:
         type: array
         example:
@@ -19109,6 +19237,10 @@ definitions:
           Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
         items:
           type: string
+      partner:
+        type: string
+        example: UI design team
+        description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
       start:
         type: string
         example: '2026-05-01'
@@ -19139,60 +19271,20 @@ definitions:
 
           A recurring task always has a `due`. If the task has none and `due` is omitted, it is derived from the recurrence: the nearest occurrence since today. The request is rejected if the derived due precedes `start`; specify `due` explicitly in that case.
         $ref: '#/definitions/Recurrence'
-      peekaboo:
-        type: object
+      section:
+        type: boolean
+        example: true
+        description: (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied.
+      milestone:
+        type: boolean
+        example: true
+        description: (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too.
+      asUser:
+        type: boolean
         example: true
         description: |-
-          (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
-
-          - `true`: Hide indefinitely (task and subtasks).
-          - positive integer up to 10000: Number of days to hide.
-          - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
-          - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
-          - `false`: Undo previous peekaboo.
-
-          When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
-        anyOf:
-          - type: boolean
-          - type: integer
-          - type: string
-      removeFollowers:
-        type: array
-        example:
-          - aBuz4MwfZ5CasOae6stnFa2f
-        description: |-
-          (Optional) Followers to remove (OID, ID, or email).
-
-          Special values:
-          - `"me"`: the current user
-          - `"inherit"`: remove followers that were inherited from the parent task
-          - `"app"`: the application
-
-          App follower syntax:
-          - `app|team` or `app|team|channel`
-          - `app|/path` → appended to the hook URL.
-
-          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-        items:
-          type: string
-      addFollowers:
-        type: array
-        example:
-          - sfsvLbDVPvi1QMf2GkDn7VSy
-        description: |-
-          (Optional) Followers to add (OID, ID, or email).
-          Special values:
-          - "me": the current user
-          - "inherit": include followers of the parent task
-          - "app": the application follows (receives notifications)
-
-          App follower syntax:
-          - `app|team` or `app|team|channel`
-          - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-
-          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-        items:
-          type: string
+          (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
+          Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
       followers:
         type: array
         example:
@@ -19213,34 +19305,6 @@ definitions:
           With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
         items:
           type: string
-      due:
-        type: string
-        example: 2026-05-10T17:00Z
-        description: |-
-          (Optional) Due date/time in UTC.
-
-          - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-          - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-          Notes:
-          - Seconds are not supported.
-          - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-          - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-          - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
-      section:
-        type: boolean
-        example: true
-        description: (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied.
-      milestone:
-        type: boolean
-        example: true
-        description: (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too.
-      asUser:
-        type: boolean
-        example: true
-        description: |-
-          (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
-          Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
       successors:
         type: array
         example: '["#13"]'
@@ -19300,14 +19364,41 @@ definitions:
           Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
         items:
           type: string
-      removeAssignees:
+      addFollowers:
         type: array
         example:
-          - Job4NSW9xK6Owcke8iKj7zyH
+          - sfsvLbDVPvi1QMf2GkDn7VSy
         description: |-
-          (Optional) Assignees to remove (OID, ID, or email).
+          (Optional) Followers to add (OID, ID, or email).
+          Special values:
+          - "me": the current user
+          - "inherit": include followers of the parent task
+          - "app": the application follows (receives notifications)
 
-          Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+          App follower syntax:
+          - `app|team` or `app|team|channel`
+          - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+
+          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+        items:
+          type: string
+      removeFollowers:
+        type: array
+        example:
+          - aBuz4MwfZ5CasOae6stnFa2f
+        description: |-
+          (Optional) Followers to remove (OID, ID, or email).
+
+          Special values:
+          - `"me"`: the current user
+          - `"inherit"`: remove followers that were inherited from the parent task
+          - `"app"`: the application
+
+          App follower syntax:
+          - `app|team` or `app|team|channel`
+          - `app|/path` → appended to the hook URL.
+
+          With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
         items:
           type: string
       addSuccessors:
@@ -19397,16 +19488,16 @@ definitions:
   User:
     type: object
     properties:
-      locale:
-        type: string
-        example: en_GB
-        description: The locale of the current user. Omitted for other users.
       timeZone:
         type: object
         example: '{"offset": 480, "name": "Asia/Taipei"}'
         description: 'The time zone of the current user: `name`, and `offset` from UTC in minutes. Omitted for other users.'
         additionalProperties:
           type: object
+      locale:
+        type: string
+        example: en_GB
+        description: The locale of the current user. Omitted for other users.
       url:
         type: string
         example: https://quire.io/u/john
@@ -19449,15 +19540,15 @@ definitions:
         type: string
         example: This is cool!
         description: Description with Markdown removed.
-      iconColor:
-        type: string
-        example: '37'
-        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       image:
         type: string
         example: https://quire.s3.amazonaws.com/oid/image.jpg
         description: Image URL representing this record.
         allowEmptyValue: true
+      iconColor:
+        type: string
+        example: '37'
+        description: 'Color index for the icon from Quire’s predefined palette. Two-digit code: first digit 0–5, second digit 0–7 (e.g., `37`).'
       oid:
         type: string
         example: Dyh2YkFcu9uLgLFIeN1kB4Ld
