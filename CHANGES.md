@@ -1,5 +1,9 @@
 # Changelog
 
+## Dec 9, 2026
+
+- **Download a file:** [download a file](https://quire.io/dev/api/#operation--att--type---ownerOid---key---name--get) stored in Quire, such as an attachment of a task or a file in a File field, with your access token: insert `/api` after the host of its `url`, e.g. `https://quire.io/api/att/Ta/…/report.pdf`. The body is the file itself. A storage failure returns `502`.
+
 ## Dec 7, 2026
 
 - **File field values:** a file in a File field has the shape of an entry of `attachments`: `createdAt` is an ISO 8601 string (was epoch milliseconds) and `createdBy` a user object (was an OID). A formula that returns files, and a task in a webhook, do the same.
