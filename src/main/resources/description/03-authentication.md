@@ -217,10 +217,43 @@ https://quire.io/api/user/id/me
   "oid": "Dyh2YkFcu9uLgLFIeN1kB4Ld"
 }
 ```
+### Revoke a Token
+
+When a user signs out of your app, or your app no longer needs the access, post a request to `https://quire.io/oauth/revoke`, as in <a href="https://tools.ietf.org/html/rfc7009">RFC 7009</a>, with the following data:
+
+| Parameter | Value |
+| --- | --- |
+| token | {the-refresh-or-access-token} |
+| token\_type\_hint | Optional. `refresh_token` or `access_token`. Quire tells the type from the token itself. |
+| client\_id | {your-client-ID} |
+| client\_secret | {your-client-secret}. Not needed for an access token issued with [PKCE](#pkce-support). |
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  -d "token=Your_refresh_token&client_id=Your_app_client_id&client_secret=Your_app_client_secret" \
+  https://quire.io/oauth/revoke
+```
+
+* **A refresh token:** the authorization it carries is revoked, with every organization and project it covers. The access tokens issued from it stop working too, and your app gets the [`token-revocation`](#webhook) event if it has a Webhook URL. A user who authorized your app again after its scopes changed holds a separate refresh token, which this doesn't revoke, so your app stays in their apps until that one goes too.
+* **An access token:** only that access token is revoked. The refresh token keeps working.
+
+The response is `200` with an empty body, also when the token is unknown, already revoked, or issued to another app (which is then left alone). Without `token` it is `400`. If `client_id` and `client_secret` don't match, the response is `401`:
+
+```json
+{
+  "error": "invalid_client",
+  "error_description": "The 'client_id' and 'client_secret' must authorize the app."
+}
+```
+
+> **Note:** A user who authorizes your app again gets the same refresh token (unless your app's scopes changed in between), now covering the organizations and projects granted each time. So if your app serves several workspaces, such as Slack workspaces, and the same Quire user signs in from more than one, all of them hold the same refresh token, and revoking it signs out every one. Revoke it only once none of them uses it any more.
+
 ### Token Expiration
 
 A refresh token might stop working for one of these reasons:
 
+* Your app has revoked it.
 * The user has revoked your app's access.
 * The refresh token has not been used for 6 months.
 * The user's account has been deleted.
