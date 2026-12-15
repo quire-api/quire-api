@@ -44,8 +44,7 @@ public class UpdateChatBody extends UpdateWorkBody {
     public List<String> getFollowers() { return null; }
 
     @ApiModelProperty(
-        value = "(Optional) Followers (OID, ID, or email) to add. Adding a user "
-              + "also takes them off `mutes`.\n\n"
+        value = "(Optional) Followers (OID, ID, or email) to add.\n\n"
               + "- `\"me\"` — the current user.\n"
               + "- `\"app\"` — the application follows.\n\n"
               + "App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.\n\n"
@@ -56,8 +55,8 @@ public class UpdateChatBody extends UpdateWorkBody {
 
     @ApiModelProperty(
         value = "(Optional) Followers (OID, ID, or email) to remove. A removed "
-              + "user who follows the project is also muted (added to `mutes`), "
-              + "so they stop getting notifications about it.\n\n"
+              + "user stops getting notifications about it, even if they "
+              + "follow the project.\n\n"
               + "- `\"me\"` — the current user.\n"
               + "- `\"app\"` — the application.\n\n"
               + "App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.\n\n"
