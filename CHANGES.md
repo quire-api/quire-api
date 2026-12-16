@@ -1,5 +1,10 @@
 # Changelog
 
+## Dec 16, 2026
+
+- **Revoke a token:** [`POST /oauth/revoke`](https://quire.io/dev/api/#revoke-a-token) (RFC 7009) revokes a refresh token, and with it your app's authorization for the user, or a single access token.
+- **Formulas in CSV export:** in [`export-csv`](https://quire.io/dev/api/#operation--project-export-csv-id--id--get), a formula (`{{...}}`) in a description, a text field or a comment shows its value, as in the Quire apps.
+
 ## Dec 9, 2026
 
 - **Download a file:** [download a file](https://quire.io/dev/api/#operation--att--type---ownerOid---key---name--get) stored in Quire, such as an attachment of a task or a file in a File field, with your access token: insert `/api` after the host of its `url`, e.g. `https://quire.io/api/att/Ta/…/report.pdf`. The body is the file itself. A storage failure returns `502`.
