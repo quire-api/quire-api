@@ -37,8 +37,8 @@ Content-Type: application/json
 
 Apart from the limits above, more than 500 requests in progress at once with the same access token from the same IP address
 also receive `429`, with `Retry-After: 30`. Wait for pending requests to complete before sending more.
-Likewise, at most 4 [file downloads](#operation--att--type---ownerOid---key---name--get) with the same access token
-run at once; another one receives `429`, with `Retry-After: 30`.
+Likewise, at most 4 [file downloads](#operation--att--type---ownerOid---key---name--get), and at most 4 file uploads
+(`attach`), with the same access token run at once; another one receives `429`, with `Retry-After: 30`.
 
 To inspect current usage without consuming budget, call [`GET /rate-limit/id/{id}`](#operation--rate-limit-id--id--get)
 (or `/rate-limit/{oid}`). Calls to that endpoint are free — they never count against the quota.
@@ -64,5 +64,5 @@ A few endpoint families scale their cost with how much work they actually do:
 The body of a request can't be larger than 1 MB; a larger one gets `413 Content too large`. Two exceptions:
 
 - A [storage](#tag-storage) value is at most 4 KiB as JSON; a larger one gets `413`.
-- A file uploaded with `attach` is limited by the plan's per-file size and storage quota instead; over either, `402` (`code` `469`).
+- A file uploaded with `attach` is limited by the plan's per-file size and storage quota instead; over either, `402` (`code` `469`). No plan allows a file over 5 GB (a larger one may get `413` instead). It must come with its `Content-Length` (`411`), and arrive within 30 minutes (`408`).
 

@@ -10,9 +10,10 @@
 | 403  | Forbidden              | Not authorized to access the resource, the `Authorization` header is missing or malformed (body `code` `100`), or temporarily blocked (body `code` `471` — see below).
 | 404  | Not Found              | The specified resource could not be found.
 | 405  | Method not allowed     | Method not allowed or supported.
-| 408  | Request Timeout        | The request took longer than 10 minutes to process. Retry later, or split it into smaller requests.
+| 408  | Request Timeout        | The request took longer than 10 minutes to process, or a file upload longer than 30 minutes. Retry later, or split it into smaller requests.
 | 409  | Conflict               | The request conflicts with the current state, such as creating something that already exists. `message` says what conflicts.
-| 413  | Content too large      | The request's content is larger than 1 MB, or a storage value is larger than 4 KiB. A file upload is limited by the plan instead (`402`).
+| 411  | Length Required        | A file upload (`attach`) has no `Content-Length`, e.g. it is sent chunked.
+| 413  | Content too large      | The request's content is larger than 1 MB, or a storage value is larger than 4 KiB. A file upload is limited by the plan instead (`402`), and to 5 GB.
 | 416  | Range Not Satisfiable  | The `Range` of a [file download](#operation--att--type---ownerOid---key---name--get) is past the end of the file.
 | 418  | Not valid JSON content | The request's content doesn't appear to be JSON.
 | 429  | Too Many Requests      | Exceeded the [rate limit](#rate-limits) for API calls, or sent too many requests at once. Carries a `Retry-After` header.
@@ -50,6 +51,7 @@ the body shape is this same envelope everywhere.
 | 405 | Method not allowed.
 | 408 | Request timeout.
 | 409 | Conflict.
+| 411 | Length required.
 | 413 | Request too large.
 | 416 | Range not satisfiable.
 | 429 | Too many invocations (the [rate limit](#rate-limits)).

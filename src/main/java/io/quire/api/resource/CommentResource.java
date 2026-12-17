@@ -283,7 +283,13 @@ public class CommentResource {
               + "project has enabled uploading executable files.\n\n"
               + "A file larger than the plan allows, or one that would exceed "
               + "the organization's storage quota, is rejected with `402` "
-              + "(`code` `469`).",
+              + "(`code` `469`). No plan allows a file over 5 GB; a larger "
+              + "one may get `413` instead.\n\n"
+              + "Send the file's size as `Content-Length`: an upload without it "
+              + "(chunked) is rejected with `411`. An upload that takes over 30 "
+              + "minutes is rejected with `408`. At most 4 uploads with the same "
+              + "access token run at once; another one receives `429`, with "
+              + "`Retry-After: 30`.",
         response = SimpleAttachment.class
     )
     @ApiResponses({
@@ -291,7 +297,10 @@ public class CommentResource {
         @ApiResponse(code = 400, message = "Bad Request — bad payload or filename, or an executable file is not allowed for this project."),
         @ApiResponse(code = 402, message = "Payment Required — the file exceeds the plan's file-size limit or the organization's storage quota (`code` `469`)."),
         @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to attach to this comment."),
-        @ApiResponse(code = 404, message = "Not Found — comment does not exist.")
+        @ApiResponse(code = 404, message = "Not Found — comment does not exist."),
+        @ApiResponse(code = 411, message = "Length Required — the request has no `Content-Length` (chunked)."),
+        @ApiResponse(code = 413, message = "Content Too Large — the file is over 5 GB."),
+        @ApiResponse(code = 429, message = "Too Many Requests — 4 uploads with the same access token are in progress.")
     })
     public Response attachToCommentByOid(
         @ApiParam(value = "Comment OID.", required = true)

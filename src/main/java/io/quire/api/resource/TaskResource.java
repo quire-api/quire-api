@@ -592,7 +592,16 @@ public class TaskResource {
       + "project has enabled uploading executable files.\n\n"
       + "A file over the plan's per-file size limit, or one that would "
       + "take the organization past its storage quota, is rejected with "
-      + "`402` (`code` `469`).";
+      + "`402` (`code` `469`). No plan allows a file over 5 GB; a larger "
+      + "one may get `413` instead.\n\n"
+      + "Send the file's size as `Content-Length`: an upload without it "
+      + "(chunked) is rejected with `411`. An upload that takes over 30 "
+      + "minutes is rejected with `408`. At most 4 uploads with the same "
+      + "access token run at once; another one receives `429`, with "
+      + "`Retry-After: 30`.";
+
+    private static final String ATTACH_411 =
+        "Length Required — the request has no `Content-Length` (chunked).";
 
     private static final String ATTACH_402 =
         "Payment Required (`code` `469`) — the file is over the plan's "
@@ -1937,7 +1946,10 @@ public class TaskResource {
         @ApiResponse(code = 400, message = ATTACH_400),
         @ApiResponse(code = 402, message = ATTACH_402),
         @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to attach to this task."),
-        @ApiResponse(code = 404, message = "Not Found — task does not exist.")
+        @ApiResponse(code = 404, message = "Not Found — task does not exist."),
+        @ApiResponse(code = 411, message = ATTACH_411),
+        @ApiResponse(code = 413, message = "Content Too Large — the file is over 5 GB."),
+        @ApiResponse(code = 429, message = "Too Many Requests — 4 uploads with the same access token are in progress.")
     })
     public Response attachTaskByOid(
         @ApiParam(value = "Task OID.", required = true)
@@ -1969,7 +1981,10 @@ public class TaskResource {
         @ApiResponse(code = 400, message = ATTACH_400),
         @ApiResponse(code = 402, message = ATTACH_402),
         @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to attach to this task."),
-        @ApiResponse(code = 404, message = "Not Found — task does not exist.")
+        @ApiResponse(code = 404, message = "Not Found — task does not exist."),
+        @ApiResponse(code = 411, message = ATTACH_411),
+        @ApiResponse(code = 413, message = "Content Too Large — the file is over 5 GB."),
+        @ApiResponse(code = 429, message = "Too Many Requests — 4 uploads with the same access token are in progress.")
     })
     public Response attachTaskById(
         @ApiParam(
