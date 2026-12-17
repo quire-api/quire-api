@@ -493,7 +493,9 @@ public class TaskResource {
       + "the epoch), a date/time string such as `2026-11-04T09:30Z` hides it "
       + "until then (date only: 6 AM that day in the user's time zone), "
       + "`false` unhides. A time must be in the future, otherwise `400`, and "
-      + "the task shows again within the hour after it.";
+      + "the task shows again within the hour after it. On a task that is "
+      + "already hidden, any of them but `false` changes when it shows again "
+      + "(`true`: never).";
 
     // The move endpoints share these.
     private static final String MOVE_NOTES =
