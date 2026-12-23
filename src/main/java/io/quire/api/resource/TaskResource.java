@@ -525,6 +525,12 @@ public class TaskResource {
       + "invalid `position`; or the new parent is one of the task's "
       + "subtasks.";
 
+    // The transfer and bulk-transfer endpoints share this.
+    private static final String TRANSFER_UNREADABLE =
+        "If a task or one of its subtasks has content that you can't read "
+      + "and that moving would expose or lose, the call is rejected with "
+      + "`403` and nothing changes.";
+
     // The transfer endpoints share these.
     private static final String TRANSFER_NOTES =
         "Transfers an existing task, with its subtasks, to another "
@@ -540,6 +546,7 @@ public class TaskResource {
       + "target's plan doesn't include reminders, or the transfer would "
       + "take the target past its plan's task or storage quota, the "
       + "call is rejected with `402` (`code` `469`) and nothing changes.\n\n"
+      + TRANSFER_UNREADABLE + "\n\n"
       + "Returns the updated task record.";
 
     private static final String TRANSFER_EXAMPLES =
@@ -559,6 +566,11 @@ public class TaskResource {
         "Payment Required (`code` `469`) — the target would go over its "
       + "plan's task or storage quota, or the task (or a subtask) has "
       + "reminders and the target's plan doesn't include reminders.";
+
+    private static final String TRANSFER_403 =
+        "Forbidden — caller lacks permission to transfer this task, or the "
+      + "task (or a subtask) has content that the caller can't read and "
+      + "that moving would expose or lose.";
 
     // The transfer endpoints share these flags.
     private static final String TRANSFER_FLAG_ON =
@@ -1099,6 +1111,7 @@ public class TaskResource {
       + "]\n"
       + "```\n\n"
       + BULK_ATOMIC + " Both projects are rolled back.\n\n"
+      + TRANSFER_UNREADABLE + "\n\n"
       + BULK_SKIP + " An item not in the source project (already in "
       + "the target, or in another project) is skipped too.\n\n"
       + "**Source == target**: if `?project=` resolves to the "
@@ -1127,6 +1140,13 @@ public class TaskResource {
       + "**Batch size**); the target would go over its plan's task or "
       + "storage quota; or a task (or a subtask) has reminders and the "
       + "target's plan doesn't include reminders. Whole batch rolled back.";
+
+    private static final String BULK_TRANSFER_403 =
+        "Forbidden — caller lacks "
+      + "permission on the source or target project, or on any "
+      + "individual task in the batch; or a task (or a subtask) has "
+      + "content that the caller can't read and that moving would expose "
+      + "or lose. Whole batch rolled back.";
 
     // The bulk-approve endpoints share this.
     private static final String BULK_APPROVE_NOTES =
@@ -1776,7 +1796,7 @@ public class TaskResource {
         @ApiResponse(code = 200, message = "OK — updated task record.", response = TaskWithParentInfo.class),
         @ApiResponse(code = 400, message = TRANSFER_400),
         @ApiResponse(code = 402, message = TRANSFER_402),
-        @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to transfer this task."),
+        @ApiResponse(code = 403, message = TRANSFER_403),
         @ApiResponse(code = 404, message = "Not Found — task or target project does not exist.")
     })
     public Response transferTask(
@@ -1858,7 +1878,7 @@ public class TaskResource {
         @ApiResponse(code = 200, message = "OK — updated task record.", response = TaskWithParentInfo.class),
         @ApiResponse(code = 400, message = TRANSFER_400),
         @ApiResponse(code = 402, message = TRANSFER_402),
-        @ApiResponse(code = 403, message = "Forbidden — caller lacks permission to transfer this task."),
+        @ApiResponse(code = 403, message = TRANSFER_403),
         @ApiResponse(code = 404, message = "Not Found — task or target project does not exist.")
     })
     public Response transferTaskById(
@@ -3021,9 +3041,7 @@ public class TaskResource {
             response = ErrorResponse.class),
         @ApiResponse(code = 402, message = BULK_TRANSFER_402,
             response = ErrorResponse.class),
-        @ApiResponse(code = 403, message = "Forbidden — caller lacks "
-              + "permission on the source or target project, or on any "
-              + "individual task in the batch. Whole batch rolled back.",
+        @ApiResponse(code = 403, message = BULK_TRANSFER_403,
             response = ErrorResponse.class),
         @ApiResponse(code = 404, message = "Not Found — source or target "
               + "project does not exist. (Item-level not-found is silent "
@@ -3107,9 +3125,7 @@ public class TaskResource {
             response = ErrorResponse.class),
         @ApiResponse(code = 402, message = BULK_TRANSFER_402,
             response = ErrorResponse.class),
-        @ApiResponse(code = 403, message = "Forbidden — caller lacks "
-              + "permission on the source or target project, or on any "
-              + "individual task in the batch. Whole batch rolled back.",
+        @ApiResponse(code = 403, message = BULK_TRANSFER_403,
             response = ErrorResponse.class),
         @ApiResponse(code = 404, message = "Not Found — source or target "
               + "project does not exist. (Item-level not-found is silent "
