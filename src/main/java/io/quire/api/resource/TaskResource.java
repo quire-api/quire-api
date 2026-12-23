@@ -495,7 +495,8 @@ public class TaskResource {
       + "`false` unhides. A time must be in the future, otherwise `400`, and "
       + "the task shows again within the hour after it. On a task that is "
       + "already hidden, any of them but `false` changes when it shows again "
-      + "(`true`: never).";
+      + "(`true`: never). A subtask can't show again before its hidden "
+      + "parent; an earlier time is rejected with `400`.";
 
     // The move endpoints share these.
     private static final String MOVE_NOTES =

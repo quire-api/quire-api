@@ -168,7 +168,9 @@ public class UpdateTaskBody {
               + "- `false`: Undo previous peekaboo.\n\n"
               + "If the task is already hidden, any value but `false` changes when "
               + "it shows again (`true`: never), along with the subtasks hidden "
-              + "with it.\n\n"
+              + "with it. A subtask can't show again before its hidden parent: "
+              + "an earlier time, or any time if the parent is hidden "
+              + "indefinitely, is rejected with `400`.\n\n"
               + "When to show it again must be in the future, otherwise `400`. "
               + "It shows again within the hour after that time."
     )
