@@ -166,6 +166,9 @@ public class UpdateTaskBody {
               + "`yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only "
               + "(`yyyy-MM-dd`) means 6 AM that day in the user's time zone.\n"
               + "- `false`: Undo previous peekaboo.\n\n"
+              + "If the task is already hidden, any value but `false` changes when "
+              + "it shows again (`true`: never), along with the subtasks hidden "
+              + "with it.\n\n"
               + "When to show it again must be in the future, otherwise `400`. "
               + "It shows again within the hour after that time."
     )
