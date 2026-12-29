@@ -251,6 +251,12 @@ public class CommentResource {
         value = "Update an existing comment (by comment OID).",
         notes = "Updates an existing comment and returns the updated record.\n\n"
               + OTHERS_COMMENTS + "\n\n"
+              + "An app can also change the text (`description`, not `pinned`) of a "
+              + "comment it posted for the same user with `asUser: true`, "
+              + "whatever its permissions and the user's role, as long as the "
+              + "user can still access the task or chat channel. For anything "
+              + "else, such as pinning or deleting it, the comment counts as "
+              + "someone else's.\n\n"
               + "Pinning or unpinning someone else's comment (sending `pinned` "
               + "alone) needs only edit access to the project, whatever the "
               + "setting.",
