@@ -1,3 +1,13 @@
+# What the specs have beside what is generated from the Java sources.
+#
+# The sample of a request or a response is composed from the `example` of each
+# property. If some of them can't go together, or a property only stands for
+# others, name the ones to leave out in the `x-sample-without` of the schema.
+# They stay in the schema; only its sample goes without them.
+# To change a value, change the `example` of the property in the Java source.
+#
+# If an endpoint needs another sample than its schema, give it the whole one:
+# `x-request-example` for the request, `examples` of the status for the response.
 paths:
   '/project/export-csv/id/{id}':
     get:
@@ -27,10 +37,47 @@ paths:
               #7,Task B,In Progress,"Jan 24, 2022",,Urgent,,"Mar 4, 2022",,,"Mar 7, 2022",John,
               "#7, #9",Task B1,In Progress,"Jan 24, 2022",,Medium,,,,,"Mar 7, 2022",John,
               "#7, #4",Task B2,In Progress,"Mar 2, 2022",,Medium,,"Mar 8, 2022",,,"Mar 2, 2022",John,
+  # An insight has only formula and lookup fields, unlike a project
+  '/insight/add-field/id/{ownerType}/{ownerId}/{insightId}':
+    post: &addInsightField
+      x-request-example: &insightField
+        name: Total
+        type: formula
+        formula: SUM(Subtask.Amount)
+        resultType: number
+      responses: &insightFieldResponses
+        '200':
+          examples:
+            application/json: *insightField
+  '/insight/add-field/{oid}':
+    post: *addInsightField
+  '/insight/update-field/id/{ownerType}/{ownerId}/{insightId}':
+    put: &updateInsightField
+      x-request-example:
+        formula: SUM(Subtask.Amount)
+        resultType: number
+      responses: *insightFieldResponses
+  '/insight/update-field/{oid}':
+    put: *updateInsightField
+  '/insight/rename-field/id/{ownerType}/{ownerId}/{insightId}':
+    put: &insightFieldResponse
+      responses: *insightFieldResponses
+  '/insight/rename-field/{oid}':
+    put: *insightFieldResponse
+  '/insight/move-field/id/{ownerType}/{ownerId}/{insightId}':
+    put: *insightFieldResponse
+  '/insight/move-field/{oid}':
+    put: *insightFieldResponse
 security: # every operation needs an access token
 - OAuth2: []
 definitions:
+  # Requests
+  UpdateOrganizationBody:
+    # `followers` replaces the whole list, so it doesn't go with the other two
+    x-sample-without: [followers, removeFollowers]
   UpdateProjectBody:
+    # Copying `archived` or `public` would archive or publish the project
+    x-sample-without: [followers, archived, public]
     properties:
       removeFollowers:
         example:
@@ -42,21 +89,132 @@ definitions:
       addFollowers:
         example:
         - sfsvLbDVPvi1QMf2GkDn7VSy
+  # `partner` and `members` exclude each other, and `private: false` both
+  CreateChatBody: &createWork
+    x-sample-without: [partner, members, private]
+  CreateDocBody: *createWork
+  CreateInsightBody: *createWork
+  CreateDashboardBody: *createWork
+  CreateSublistBody: *createWork
+  # Copying `archived` would archive the record
+  UpdateChatBody:
+    x-sample-without: [followers, private, archived]
+  UpdateDocBody:
+    x-sample-without: [followers, private, archived]
+  UpdateInsightBody: &updateWork
+    x-sample-without: [private, archived]
+  UpdateDashboardBody: *updateWork
+  UpdateSublistBody: *updateWork
+  # The sample is a number field: without the keys of the other types
+  AddFieldBody: &numberField
+    x-sample-without:
+    - multiple
+    - withTime
+    - durationFormat
+    - formula
+    - resultType
+    - options
+    - lookup
+    - lookupType
+    - currency
+    - private # not with `viewMembers`
+  UpdateFieldBody: *numberField
+  FieldConditionFormat: # `when` is for a date, `second` for a range
+    x-sample-without: [when, second]
+  CreateReminderBody:
+    x-sample-without: [partner] # not with `members`
   CreateTaskBody:
+    x-sample-without:
+    - yourField # stands for a custom field
+    - section # not with `milestone`
+    - milestone
+    - peekaboo # hides the new task
+    - partner # needs an external team
+    - asUser # each of `tasks` must have the same
     properties:
-      peekaboo:
+      peekaboo: &peekaboo
         example: true
         type: # none: any value, as Swagger 2.0 has no anyOf
         x-type: boolean | integer | string
   UpdateTaskBody:
+    x-sample-without:
+    - yourField
+    - section
+    - milestone
+    - peekaboo
+    - partner
+    - recurrence # with `status: 100`, it adds the next task of the series
+    - tags # each replaces the whole list, so not with its `add` and `remove`
+    - assignees
+    - followers
+    - successors
+    - removeSuccessors # has the same task as `addSuccessors`
     properties:
-      peekaboo:
-        example: true
-        type: # none: any value, as Swagger 2.0 has no anyOf
-        x-type: boolean | integer | string
+      peekaboo: *peekaboo
   BulkUpdateTaskItem:
+    x-sample-without:
+    - oid # not with `id`
+    - yourField
+    - section
+    - milestone
+    - peekaboo
+    - partner
+    - recurrence
+    - tags
+    - assignees
+    - followers
+    - successors
+    - removeSuccessors
     properties:
-      peekaboo:
-        example: true
+      peekaboo: *peekaboo
+  UpdateTagBody:
+    x-sample-without: [project] # ignored with `global: true`
+
+  # Requests and responses
+  Recurrence: &recurrence
+    # The sample is weekly: without what belongs to the other frequencies
+    x-sample-without: [byweekno, bydayno, bymonth, sincelatest]
+    properties:
+      byweekday:
+        example: [1, 3]
         type: # none: any value, as Swagger 2.0 has no anyOf
-        x-type: boolean | integer | string
+        items:
+        x-type: array of integers | integer
+      byweekno:
+        type:
+        format:
+        x-type: integer | string
+  RecurrenceX: *recurrence
+
+  # Responses
+  FieldDefinition: &fieldDefinition
+    x-sample-without:
+    - multiple
+    - withTime
+    - durationFormat
+    - formula
+    - resultType
+    - options
+    - lookup
+    - lookupType
+    - currency
+    - private
+    - hidden # these are returned only if true
+    - clearOnDup
+    - locked
+    - percent
+  FieldDefinitionWithName: *fieldDefinition
+  Chat: &work
+    x-sample-without: [partner, private] # not with `members`
+  Doc: *work
+  Insight: *work
+  Dashboard: *work
+  Sublist: *work
+  Reminder:
+    x-sample-without: [partner]
+  Task: &task
+    x-sample-without:
+    - yourField # stands for a custom field
+    - section # not with `milestone`
+  TaskWithParentInfo: *task
+  TaskWithProjectParentInfo: *task

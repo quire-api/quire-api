@@ -3,6 +3,9 @@ package io.quire.api.model.reminder;
 import io.swagger.annotations.ApiModelProperty;
 
 public class ReminderLead {
+    /** Of a list of leads: each has either `minutes` or `days`. */
+    static final String LIST_EXAMPLE =
+        "[{\"minutes\": 30}, {\"days\": 1, \"at\": \"09:00\"}]";
 
     @ApiModelProperty(
         value = "How many minutes before the fire time to notify — an "

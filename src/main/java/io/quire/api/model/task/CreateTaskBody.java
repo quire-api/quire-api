@@ -265,7 +265,8 @@ public class CreateTaskBody {
         value = "(Optional) List of subtasks to create along with this task. "
               + "Each one, at any depth, costs 1 rate-limit unit and counts "
               + "toward the per-call cap of 300 tasks and the plan's "
-              + "per-minute limit; see [Rate Limits](#rate-limits)."
+              + "per-minute limit; see [Rate Limits](#rate-limits).",
+        example = "[{\"name\": \"Subtask 1\"}]"
     )
     public List<CreateTaskBody> getTasks() { return null; }
 

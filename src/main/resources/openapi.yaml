@@ -125,6 +125,24 @@ components:
     BulkUpdateTaskItem:
       properties:
         peekaboo: *peekaboo
+    Recurrence:
+      properties: &recurrence
+        byweekday:
+          x-type:
+          oneOf:
+          - type: array
+            items:
+              type: integer
+              format: int32
+          - type: integer
+        byweekno:
+          x-type:
+          oneOf:
+          - type: integer
+          - type: string
+            enum: [last]
+    RecurrenceX:
+      properties: *recurrence
     TaskWithParentInfo:
       properties:
         parent: &parent

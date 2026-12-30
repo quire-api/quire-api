@@ -26,7 +26,7 @@ public class Approval {
               + "- `approved` — `approve` was posted.\n"
               + "- `rejected` — `reject` was posted.\n"
               + "- `changes` — `change` (request-for-changes) was posted.",
-        example = "awaiting",
+        example = "approved",
         allowableValues = "awaiting, approved, rejected, changes"
     )
     public String getState() { return null; }

@@ -26,6 +26,9 @@ public class Insight extends Work {
         value = "Custom-field definitions for this insight view, keyed by field name. "
               + "Use the `add-field`, `update-field`, `remove-field`, `rename-field`, "
               + "and `move-field` extensions to mutate entries.",
+        example = "{\"Total\": {\"type\": \"formula\", "
+                + "\"formula\": \"SUM(Subtask.Amount)\", "
+                + "\"resultType\": \"number\"}}",
         position = 70
     )
     public Map<String, FieldDefinition> getFields() { return null; }

@@ -55,6 +55,7 @@ public class Reminder extends StampedEntity {
               + "Neither may be negative — a lead counts back from the fire "
               + "time, and nothing fires after it — nor exceed 10,000 days "
               + "ahead of it, and there may be at most 30 of them.",
+        example = ReminderLead.LIST_EXAMPLE,
         position = 4
     )
     public List<ReminderLead> getLeads() { return null; }

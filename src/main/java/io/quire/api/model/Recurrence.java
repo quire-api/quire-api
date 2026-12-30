@@ -33,7 +33,7 @@ public class Recurrence {
 
     @ApiModelProperty(
         value = "End date for the recurrence (UTC, ISO 8601). If not specified, the series never ends.",
-        example = "2020-12-22",
+        example = "2027-12-22",
         position = 4
     )
     public String getUntil() { return null; }

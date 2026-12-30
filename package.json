@@ -22,6 +22,7 @@
     "chakram": "^1.5.0",
     "cheerio": "^0.22.0",
     "oatts": "1.2.3",
+    "openapi-sampler": "1.8.1",
     "js-yaml": "^4.1.1",
     "lodash.merge": ">=4.6.2",
     "mobx": "6.15.0",
