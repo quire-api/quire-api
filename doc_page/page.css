@@ -282,6 +282,10 @@ body {
   background: #23241f;
   white-space: pre;
   overflow-x: auto;
+  /* Where scroll bars are always shown, no white one. Not ::-webkit-scrollbar, which would also give the
+     bars that are drawn over the page a height. Browsers without scrollbar-color use the dark scheme */
+  color-scheme: dark;
+  scrollbar-color: rgba(255, 255, 255, 0.45) transparent;
 }
 #redoc .api-content pre code { padding: 0; border: 0; font: inherit; color: inherit; background: none; white-space: inherit; }
 /* ---- The icon buttons at the top right of a code block: Copy, which page.js adds to the blocks of
@@ -339,6 +343,8 @@ body {
 }
 #redoc .code-block > button { position: absolute; top: 8px; right: 8px; }
 #redoc .code-block.one-line > button { top: 50%; margin-top: -10.5px; }
+/* In line with the code, also when a scroll bar makes the block higher */
+#redoc .code-block.one-line:not(.api-endpoint *) > button { top: calc(22.8px + 15.75px / 2); }
 #redoc .code-block:not(.api-endpoint *) { margin: 0 0 15.2px; border-radius: 3px; background: #23241f; }
 #redoc .code-block:not(.api-endpoint *) > pre { margin: 0 40px 0 0; padding-right: 0; }
 #redoc [data-is~="sample"] > pre { border-right: 40px solid rgb(35, 36, 31); padding-right: 0; }
