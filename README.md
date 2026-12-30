@@ -15,11 +15,13 @@ The Quire API project compiles annotated source and documentation into a browsab
 
 ## Tools
 
-- Generator: <https://github.com/sourcey/spectacle>
+- [Redoc](https://github.com/Redocly/redoc) 2.5 makes the page from the OpenAPI spec. `doc_page/` has what is ours: the build script, the header, the styles and the search.
+
+The styles depend on how Redoc nests its elements, so its version is exact in `package.json`. After an update, compare the page before and after: the parts to check first are marked `[structure]` in `doc_page/page.css`.
 
 ## Prerequisites
 
-- A **JDK** and **Maven** installed. The build downloads Node.js and npm by itself, and Spectacle comes from `tool/vendor`.
+- A **JDK** and **Maven** installed. The build downloads Node.js and npm by itself.
 - **Docker**, to preview the docs website.
 
 ## Build
@@ -29,6 +31,8 @@ Generate the static documentation into `dist/` (it runs `git pull`, then `mvn cl
 ```bash
 ./tool/build
 ```
+
+It writes `swagger.yaml`, `openapi.yaml` and the page. The page is finished HTML, which Redoc takes over in the browser. The build fails if a spec isn't valid, if the browser would render something else than the finished HTML, or if a link to an old anchor has no place to go.
 
 ## Start the Docs Website
 

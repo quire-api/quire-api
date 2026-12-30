@@ -1,4 +1,3 @@
-const spectacleDoc = require('spectacle-docs');
 const { series } = require('gulp');
 const del = require('del');
 const jsToYaml = require('js-yaml');
@@ -8,6 +7,7 @@ const { execSync } = require('child_process');
 const { Validator } = require('@seriousme/openapi-schema-validator');
 const { upgrade } = require('@scalar/openapi-upgrader');
 const Ajv = require('ajv/dist/2020');
+const buildPage = require('./doc_page/build.js');
 const swaggerYaml = './dist/swagger.yaml';
 const openapiYaml = './dist/openapi.yaml';
 
@@ -85,7 +85,7 @@ async function writeSpec(file, spec, format) {
         + lines.slice(0, 20).join('\n  ') + more);
 }
 
-// Builds merged swagger.yaml and openapi.yaml, then renders docs via spectacle
+// Builds merged swagger.yaml and openapi.yaml, then the page with Redoc
 async function build() {
     const swaggerMain = jsToYaml.load(
         fs.readFileSync('./generated/swagger.yaml', 'utf8'));
@@ -96,13 +96,10 @@ async function build() {
     swaggerMain.info.version = specVersion();
 
     await writeSpec(swaggerYaml, swaggerMain, 'Swagger 2.0');
-    await writeSpec(openapiYaml, toOpenapi(swaggerMain), 'OpenAPI 3.1');
+    const openapi = toOpenapi(swaggerMain);
+    await writeSpec(openapiYaml, openapi, 'OpenAPI 3.1');
 
-    spectacleDoc({
-        specFile: swaggerYaml,
-        targetDir: './dist',
-        configFile: './doc_template/config.js',
-    });
+    await buildPage(openapi, './src/main/resources/description', './dist');
 }
 
 exports.clean = clean;
