@@ -1,34 +1,4 @@
 paths:
-  '/chat/id/{ownerType}/{ownerId}':
-    post:
-      parameters:
-        - name: ownerType
-          required: false
-  '/chat/{ownerType}/{ownerOid}':
-    post:
-      parameters:
-        - name: ownerType
-          required: false
-  '/doc/id/{ownerType}/{ownerId}':
-    post:
-      parameters:
-        - name: ownerType
-          required: false
-  '/doc/{ownerType}/{ownerOid}':
-    post:
-      parameters:
-        - name: ownerType
-          required: false
-  '/sublist/id/{ownerType}/{ownerId}':
-    post:
-      parameters:
-        - name: ownerType
-          required: false
-  '/sublist/{ownerType}/{ownerOid}':
-    post:
-      parameters:
-        - name: ownerType
-          required: false
   '/project/export-csv/id/{id}':
     get:
       produces:
@@ -83,10 +53,8 @@ definitions:
         - tzufRLqCnud74dARyDSvjWDl
       peekaboo:
         example: true
-        anyOf:
-        - type: boolean
-        - type: integer
-        - type: string
+        type: # none: any value, as Swagger 2.0 has no anyOf
+        x-type: boolean | integer | string
   UpdateTaskBody:
     properties:
       assignees:
@@ -109,10 +77,8 @@ definitions:
         - mPAQrYU1qt8wAYAInKRlTnvl
       peekaboo:
         example: true
-        anyOf:
-          - type: boolean
-          - type: integer
-          - type: string
+        type: # none: any value, as Swagger 2.0 has no anyOf
+        x-type: boolean | integer | string
       followers:
         example:
         - tzufRLqCnud74dARyDSvjWDl

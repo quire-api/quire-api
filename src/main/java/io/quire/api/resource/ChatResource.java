@@ -77,7 +77,7 @@ public class ChatResource {
         @ApiParam(
             value = OWNER_TYPE
                   + "If omitted, `project` is assumed; e.g., `/abc123` is equivalent to `/project/abc123`.",
-            required = false,
+            required = true,
             example = "project"
         )
         @PathParam("ownerType") String ownerType,
@@ -108,7 +108,7 @@ public class ChatResource {
         @ApiParam(
             value = OWNER_TYPE
                   + "If omitted, `project` is assumed; e.g., `/id/foo` is equivalent to `/id/project/foo`.",
-            required = false,
+            required = true,
             example = "project"
         )
         @PathParam("ownerType") String ownerType,

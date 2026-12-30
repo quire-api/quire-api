@@ -24,7 +24,7 @@ function dataType(value) {
     return ''
   }
   if (!value.type) {
-    return 'object'
+    return value['x-type'] || 'object'
   }
   if (value.type === 'array') {
     if (!value.items) {

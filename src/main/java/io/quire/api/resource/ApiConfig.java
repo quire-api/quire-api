@@ -11,6 +11,8 @@ import io.swagger.annotations.*;
  * handed to the swagger plugin as {@code <descriptionFile>}, which overrides
  * any {@code description} on this annotation. Add prose to those .md files —
  * anything written here is silently dropped from the generated doc.
+ *
+ * <p>{@code version} is required here, but gulpfile.js replaces it.
  */
 @SwaggerDefinition(
   info = @Info(
