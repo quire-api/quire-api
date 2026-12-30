@@ -110,6 +110,7 @@ public class AddFieldBody {
     public Boolean getPercent() { return null; }
 
     @ApiModelProperty(
+        name = "nDecimal", // else it would be "ndecimal"
         value = "(Optional, `number`/`money` only) Number of decimal digits. "
               + "`-1` means no rounding.",
         example = "2",
