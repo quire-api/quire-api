@@ -131,6 +131,23 @@ function addRequestExamples(swagger) {
     }
 }
 
+// Gives an OID in the path the example that the samples have: the OID of its
+// kind, which is the name of the parameter (`commentOid`) or, for `oid`, the
+// first part of the path (`/reminder/{oid}`). A kind without a schema, such as
+// an owner or a folder, takes the one of a project.
+function addOidExamples(swagger) {
+    const { definitions } = swagger;
+    const oids = {};
+    for (const [name, { properties }] of Object.entries(definitions))
+        oids[name.toLowerCase()] = properties?.oid?.example;
+    for (const [path, , { parameters = [] }] of operations(swagger))
+        for (const parameter of parameters) {
+            const [, kind] = parameter.name.match(/^(\w*)oid$/i) || [];
+            if (parameter.in != 'path' || kind === undefined) continue;
+            parameter['x-example'] ??= oids[(kind || path.split('/')[1]).toLowerCase()] || oids.project;
+        }
+}
+
 function operations({ paths }) {
     return Object.entries(paths).flatMap(([path, item]) =>
         Object.entries(item).map(([name, operation]) => [path, name, operation]));
@@ -284,6 +301,7 @@ async function build() {
     addSamples(swaggerMain, spec => spec.definitions,
         (schema, example) => { schema.example = example; });
     addRequestExamples(swaggerMain);
+    addOidExamples(swaggerMain);
     addErrors(swaggerMain);
     swaggerMain.info.version = specVersion();
 

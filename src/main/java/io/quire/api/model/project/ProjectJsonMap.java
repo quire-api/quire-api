@@ -18,7 +18,7 @@ public class ProjectJsonMap {
 
     @ApiModelProperty(
         value = "Project ID.",
-        example = "My_Project"
+        example = "my_project"
     )
     public String getId() { return null; }
 

@@ -803,7 +803,6 @@ public class TaskResource {
       + "  {\n"
       + "    \"start\": \"2026-04-26T09:15:00.000Z\",\n"
       + "    \"end\": \"2026-04-26T10:45:00.000Z\",\n"
-      + "    \"billable\": true,\n"
       + "    \"note\": \"Updated note\",\n"
       + "    \"user\": {\n"
       + "      \"oid\": \"Dyh2YkFcu9uLgLFIeN1kB4Ld\",\n"

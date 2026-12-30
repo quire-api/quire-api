@@ -118,6 +118,60 @@ paths:
             application/json: [*chatComment]
   '/comment/list/chat/{chatOid}':
     get: *listChatComments
+  # The time logs after the request, whose body has other values than the schema
+  '/task/add-timelog/id/{projectId}/{taskId}':
+    post: &addTimelog
+      responses:
+        '200':
+          examples:
+            application/json:
+            - start: '2026-04-26T09:00:00.000Z'
+              end: '2026-04-26T10:30:00.000Z'
+              billable: true
+              note: Pair-programming session
+              user: &timelogUser
+                oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
+                id: john_doe
+                name: John Doe
+                iconColor: '37'
+                image: https://quire.s3.amazonaws.com/oid/image.jpg
+                url: https://quire.io/u/john_doe
+  '/task/add-timelog/{oid}':
+    post: *addTimelog
+  '/task/update-timelog/id/{projectId}/{taskId}':
+    put: &updateTimelog
+      responses:
+        '200':
+          examples:
+            application/json:
+            - start: '2026-04-26T09:15:00.000Z' # `billable` is left out if false
+              end: '2026-04-26T10:45:00.000Z'
+              note: Updated note
+              user: *timelogUser
+  '/task/update-timelog/{oid}':
+    put: *updateTimelog
+  '/task/remove-timelog/id/{projectId}/{taskId}':
+    delete: &removeTimelog
+      responses:
+        '200':
+          examples:
+            application/json: # another one than the removed
+            - start: '2026-04-27T13:00:00.000Z'
+              end: '2026-04-27T14:00:00.000Z'
+              billable: true
+              note: A piece of cake
+              user: *timelogUser
+  '/task/remove-timelog/{oid}':
+    delete: *removeTimelog
+  '/storage/list/{prefix}':
+    get:
+      responses:
+        '200':
+          examples:
+            application/json: # the keys start with the prefix
+              sync.latest:
+                project: my_project
+              sync.version: 2
 security: # every operation needs an access token
 - OAuth2: []
 definitions:
@@ -287,7 +341,7 @@ definitions:
         x-type: integer | string
   RateLimit: # the limits differ, so they can't both have the sample of the bucket
     example:
-      organization: YxjapXXRCOYxoaiCT4tT3OQm
+      organization: Dyh2YkFcu9uLgLFIeN1kB4Ld
       plan: Professional
       hour:
         limit: 1250

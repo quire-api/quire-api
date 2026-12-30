@@ -53,9 +53,7 @@ public class StorageResource {
         "The response is one JSON object mapping each key to its value, as "
       + "it was stored — at most 20 entries, by key ascending, and `{}` if "
       + "none. There is no paging: with more than 20 keys, narrow the "
-      + "listing with `GET /storage/list/{prefix}`.\n\n"
-      + "Example: `{\"latest\": {\"project\": \"my_project\"}, "
-      + "\"theme\": \"dark\"}`.";
+      + "listing with `GET /storage/list/{prefix}`.";
 
     private static final String TOO_MANY_REQUESTS =
         "Too Many Requests — rate limit reached. Honor `Retry-After`.";
@@ -67,6 +65,8 @@ public class StorageResource {
         notes =
             "Returns the stored entries of the current authorization.\n\n"
           + ENTRIES + "\n\n"
+          + "Example: `{\"latest\": {\"project\": \"my_project\"}, "
+          + "\"theme\": \"dark\"}`.\n\n"
           + LIFETIME + "\n\n"
           + LIMITS,
         response = StorageList.class
@@ -87,6 +87,9 @@ public class StorageResource {
           + "The prefix is matched literally: `%` and `_` are not "
           + "wildcards. Use it to group values under a common key prefix.\n\n"
           + ENTRIES + "\n\n"
+          + "Example: `GET /storage/list/sync.` returns "
+          + "`{\"sync.latest\": {\"project\": \"my_project\"}, "
+          + "\"sync.version\": 2}`.\n\n"
           + LIFETIME + "\n\n"
           + LIMITS,
         response = StorageList.class

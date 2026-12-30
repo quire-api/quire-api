@@ -8,14 +8,14 @@ public class SimpleTimelog {
 
     @ApiModelProperty(
         value = "Start timestamp (UTC) for this time log.",
-        example = "2023-02-20T00:00:00.000Z",
+        example = "2026-04-26T09:00:00.000Z",
         position = 1
     )
     public String getStart() { return null; }
 
     @ApiModelProperty(
         value = "End timestamp (UTC) for this time log.",
-        example = "2023-02-20T00:05:35.000Z",
+        example = "2026-04-26T10:30:00.000Z",
         position = 2
     )
     public String getEnd() { return null; }

@@ -6,7 +6,7 @@ public class RateLimit {
 
     @ApiModelProperty(
         value = "OID of the organization these limits apply to.",
-        example = "YxjapXXRCOYxoaiCT4tT3OQm"
+        example = "Dyh2YkFcu9uLgLFIeN1kB4Ld"
     )
     public String getOrganization() { return null; }
 
