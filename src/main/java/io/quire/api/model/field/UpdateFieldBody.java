@@ -158,7 +158,8 @@ public class UpdateFieldBody {
     @ApiModelProperty(
         value = "(Optional, `lookup` only) Map from lookup key to numeric value. "
               + "Keys are OIDs of the configured `lookupType` entity. "
-              + "Replaces the entire map."
+              + "Replaces the entire map.",
+        example = FieldDefinition.LOOKUP_EXAMPLE
     )
     public Map<String, Number> getLookup() { return null; }
 

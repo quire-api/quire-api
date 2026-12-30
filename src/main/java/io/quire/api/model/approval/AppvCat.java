@@ -15,6 +15,13 @@ import java.util.List;
  */
 public class AppvCat {
 
+    // The approval models share these: the requester, as in SimpleEntityWithId,
+    // and the approver, John as in FieldDefinition.
+    static final String REQUESTER = "Dyh2YkFcu9uLgLFIeN1kB4Ld";
+    static final String APPROVER = "iDsPd.QP_qM.hN.Trymukn8b";
+    static final String APPROVER_REF =
+        "{\"oid\": \"" + APPROVER + "\", \"id\": \"john\"}";
+
     @ApiModelProperty(
         value = "Category identifier (URL-safe). The implicit default "
               + "category has an empty id.",
@@ -35,6 +42,7 @@ public class AppvCat {
               + "- List of user OIDs: those specific users.\n\n"
               + "For ID-based access, prefer `claimerRefs`, which "
               + "returns `{oid, id}` pairs.",
+        example = "[\"" + REQUESTER + "\"]",
         position = 20
     )
     public List<String> getClaimers() { return null; }
@@ -47,6 +55,7 @@ public class AppvCat {
               + "- List of user OIDs: those specific users.\n\n"
               + "For ID-based access, prefer `approverRefs`, which "
               + "returns `{oid, id}` pairs.",
+        example = "[\"" + APPROVER + "\"]",
         position = 20
     )
     public List<String> getApprovers() { return null; }
@@ -66,6 +75,7 @@ public class AppvCat {
               + "`?return=compact`. Recommended over `approvers` for "
               + "callers using ID-based access. Tri-state semantics "
               + "match `approvers`.",
+        example = "[" + APPROVER_REF + "]",
         position = 21
     )
     public List<SimpleEntityWithId> getApproverRefs() { return null; }

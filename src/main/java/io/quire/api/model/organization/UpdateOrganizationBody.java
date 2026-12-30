@@ -34,7 +34,8 @@ public class UpdateOrganizationBody {
               + "Accepts the same special values as `addFollowers`: "
               + "`\"me\"` (the current user) and `\"app\"` / `\"app|team\"` / "
               + "`\"app|team|channel\"` / `\"app|/path\"` (the application).\n\n"
-              + FOLLOW_RIGHT
+              + FOLLOW_RIGHT,
+        example = "[\"me\"]"
     )
     public List<String> getFollowers() { return null; }
 
@@ -48,7 +49,8 @@ public class UpdateOrganizationBody {
               + "- `app|/path` → appended to the hook URL when invoking the registered hook.\n"
               + "  Example: hook `https://super.app/hooks/standard` + follower `app|/soc1/33456/a7`\n"
               + "  → `https://super.app/hooks/standard/soc1/33456/a7`\n\n"
-              + FOLLOW_RIGHT
+              + FOLLOW_RIGHT,
+        example = "[\"me\"]"
     )
     public List<String> getAddFollowers() { return null; }
 
@@ -57,7 +59,8 @@ public class UpdateOrganizationBody {
               + "Accepts the same special values as `addFollowers`: "
               + "`\"me\"` (the current user) and `\"app\"` / `\"app|team\"` / "
               + "`\"app|team|channel\"` / `\"app|/path\"` (the application).\n\n"
-              + FOLLOW_RIGHT
+              + FOLLOW_RIGHT,
+        example = "[\"bob@example.com\"]"
     )
     public List<String> getRemoveFollowers() { return null; }
 }

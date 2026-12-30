@@ -36,7 +36,8 @@ public class Approval {
               + "Preserved across subsequent approve / reject / change "
               + "transitions.\n\n"
               + "For ID-based access, prefer `requesterRef`, which "
-              + "returns `{oid, id}`."
+              + "returns `{oid, id}`.",
+        example = AppvCat.REQUESTER
     )
     public String getRequester() { return null; }
 
@@ -46,7 +47,8 @@ public class Approval {
               + "decision back to `awaiting`, the user who revoked it. "
               + "Omitted after a `request`.\n\n"
               + "For ID-based access, prefer `approverRef`, which "
-              + "returns `{oid, id}`."
+              + "returns `{oid, id}`.",
+        example = AppvCat.APPROVER
     )
     public String getApprover() { return null; }
 
@@ -61,7 +63,8 @@ public class Approval {
         value = "Approver as `{oid, id}` — same shape as "
               + "`?return=compact`. Recommended over `approver` for "
               + "callers using ID-based access. Present when `approver` "
-              + "is."
+              + "is.",
+        example = AppvCat.APPROVER_REF
     )
     public SimpleEntityWithId getApproverRef() { return null; }
 

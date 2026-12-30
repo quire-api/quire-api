@@ -143,6 +143,12 @@ components:
             enum: [last]
     RecurrenceX:
       properties: *recurrence
+    TaskRefs:
+      items:
+        x-type:
+        oneOf:
+        - type: integer
+        - type: string
     TaskWithParentInfo:
       properties:
         parent: &parent
@@ -202,6 +208,7 @@ components:
                 OID of the project or organization.
 
                 `*`, with no `otype`, when the user revokes a grant that covered all their organizations and projects but still has other grants for your app.
+              examples: [Dyh2YkFcu9uLgLFIeN1kB4Ld]
             otype:
               type: string
               enum: [Project, Organization]
@@ -221,9 +228,11 @@ components:
           team:
             type: string
             description: The `team` of the follower `app|team|channel`, if any.
+            examples: [extra101]
           channel:
             type: string
             description: The `channel` of the follower `app|team|channel` or `app|/path|channel`, if any.
+            examples: [channel1]
           projectSummary:
             description: The project where it happened, if any.
             $ref: '#/components/schemas/SimpleEntityWithId'
@@ -262,17 +271,17 @@ components:
           user:
             description: The user who did it.
             $ref: '#/components/schemas/TaskUser'
-          message:
+          message: &activityMessage
             type: string
             description: What happened, in HTML.
-          text:
+          text: &activityText
             type: string
             description: What happened, in plain text.
           url:
             type: [string, 'null']
             description: Where to see it on Quire, as a path relative to `https://quire.io`, or `null` if there is no such page.
             examples: [/w/MyProjects/101]
-          value:
+          value: &activityValue
             description: |-
               Details, depending on `type`. Omitted if there are none.
 
@@ -284,12 +293,23 @@ components:
         type:
           <<: *activityType
           maximum: 99
+          examples: [9]
+        message:
+          <<: *activityMessage
+          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> set due date May 25, 2026 to <a href="https://quire.io/w/MyProjects/101">Design new <strong>logo</strong></a>']
+        text:
+          <<: *activityText
+          examples: ['John Doe set due date May 25, 2026 to Design new logo']
+        value:
+          <<: *activityValue
+          examples: ['2026-05-25']
         what:
           description: The task, without the values of formula fields. If it can't be loaded, only its `oid`, `id`, `name` and `otype`, or its `oid` alone.
           $ref: '#/components/schemas/TaskWithParentInfo'
         due: &due
           type: string
           description: The start or due date that was set, in the user's locale and time zone.
+          examples: ['May 25, 2026']
         status:
           type: integer
           description: The new status, for the types `5`, `6` and `11`.
@@ -310,6 +330,16 @@ components:
           <<: *activityType
           minimum: 100
           maximum: 199
+          examples: [120]
+        message:
+          <<: *activityMessage
+          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> set due date May 25, 2026 to <a href="https://quire.io/w/my_project">My Project</a>']
+        text:
+          <<: *activityText
+          examples: ['John Doe set due date May 25, 2026 to My Project']
+        value:
+          <<: *activityValue
+          examples: ['2026-05-25']
         what:
           description: The project.
           $ref: '#/components/schemas/Project'
@@ -322,6 +352,16 @@ components:
         type:
           <<: *activityType
           minimum: 200
+          examples: [204]
+        message:
+          <<: *activityMessage
+          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> added <a href="https://quire.io/u/john">John</a> to <a href="https://quire.io/c/my_organization">My Organization</a>']
+        text:
+          <<: *activityText
+          examples: ['John Doe added John to My Organization']
+        value:
+          <<: *activityValue
+          examples: [{oid: iDsPd.QP_qM.hN.Trymukn8b, id: john, name: John, url: https://quire.io/u/john}]
         what:
           description: The organization.
           $ref: '#/components/schemas/Organization'
@@ -334,5 +374,11 @@ components:
           tasks:
             type: array
             description: Its subtasks that were changed too.
+            examples:
+            - - oid: iuRRiKoyrxdBFhFTTo
+                id: 43
+                name: Subtask 1
+                nameText: Subtask 1
+                nameHtml: Subtask 1
             items:
               $ref: '#/components/schemas/WebhookTaskSummary'

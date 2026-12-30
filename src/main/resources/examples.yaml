@@ -4,7 +4,8 @@
 # property. If some of them can't go together, or a property only stands for
 # others, name the ones to leave out in the `x-sample-without` of the schema.
 # They stay in the schema; only its sample goes without them.
-# To change a value, change the `example` of the property in the Java source.
+# To change a value, change the `example` of the property in the Java source, or
+# here if it is too long for Java.
 #
 # If an endpoint needs another sample than its schema, give it the whole one:
 # `x-request-example` for the request, `examples` of the status for the response.
@@ -74,7 +75,7 @@ definitions:
   # Requests
   UpdateOrganizationBody:
     # `followers` replaces the whole list, so it doesn't go with the other two
-    x-sample-without: [followers, removeFollowers]
+    x-sample-without: [followers]
   UpdateProjectBody:
     # Copying `archived` or `public` would archive or publish the project
     x-sample-without: [followers, archived, public]
@@ -167,6 +168,11 @@ definitions:
     - removeSuccessors
     properties:
       peekaboo: *peekaboo
+  TaskRefs:
+    type: array
+    items:
+      x-type: integer | string # any value, as Swagger 2.0 has no anyOf
+    example: [42, '#99', iuRRiKoyrxdBFhFTTo]
   UpdateTagBody:
     x-sample-without: [project] # ignored with `global: true`
 
@@ -185,6 +191,9 @@ definitions:
         format:
         x-type: integer | string
   RecurrenceX: *recurrence
+  StorageValue:
+    example:
+      project: my_project
 
   # Responses
   FieldDefinition: &fieldDefinition
@@ -212,9 +221,146 @@ definitions:
   Sublist: *work
   Reminder:
     x-sample-without: [partner]
-  Task: &task
+  Task: &taskSample
     x-sample-without:
     - yourField # stands for a custom field
     - section # not with `milestone`
-  TaskWithParentInfo: *task
-  TaskWithProjectParentInfo: *task
+  TaskWithParentInfo: *taskSample
+  TaskWithProjectParentInfo: *taskSample
+  TaskInfo:
+    x-sample-without: [parent] # the top-level ancestor has none
+  RemovedTasks:
+    type: array
+    items:
+      type: object
+      x-nullable: true
+      properties:
+        oid:
+          type: string
+          description: OID of the removed task.
+          example: iuRRiKoyrxdBFhFTTo
+    example:
+    - oid: iuRRiKoyrxdBFhFTTo
+    -
+  StorageEntries:
+    example:
+      latest:
+        project: my_project
+      theme: dark
+  Project: &project
+    properties:
+      fields:
+        example:
+          Cost:
+            type: money
+            nDecimal: 2
+            currency: USD
+            editable: true
+          Stage:
+            type: select
+            options:
+            - name: High
+              color: '13'
+            editable: true
+  ProjectWithPlan: *project
+  ProjectJsonMap: # the raw records: users as OIDs, times in milliseconds
+    properties:
+      members:
+        example: [&user Dyh2YkFcu9uLgLFIeN1kB4Ld]
+      users:
+        items: &rawRecord
+          additionalProperties:
+            type: # none: a value can be of any type
+        example:
+        - otype: User
+          oid: *user
+          id: john_doe
+          name: John Doe
+          email: john.doe@example.com
+      tasks:
+        items: *rawRecord
+        example:
+        - oid: &task iuRRiKoyrxdBFhFTTo
+          id: 42
+          name: Design new **logo**
+          state: 0
+          type: 0
+          createdAt: &time 1545444418158
+          createdBy: *user
+          tasks:
+          - oid: 2MmYOpJH_ZLeehIjjytH1Rwr
+            id: 43
+            name: Subtask 1
+            state: 0
+            type: 0
+            createdAt: *time
+            createdBy: *user
+      tags:
+        items: *rawRecord
+        example:
+        - otype: Tag
+          oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
+          name: Later
+          color: '35'
+          createdAt: *time
+          createdBy: *user
+      partners:
+        items: *rawRecord
+        example:
+        - otype: Partner
+          oid: rcBHBYXZSiyDRrHrWPutatfF
+          name: UI design team
+          color: '35'
+          createdAt: *time
+          createdBy: *user
+      reminders:
+        items: *rawRecord
+        example:
+        - oid: iDsPd.QP_qM.hN.Trymukn8b
+          name: Pay the **bill**
+          when: 1800003600000
+          leads:
+          - m: 30
+          members: [*user]
+          createdAt: *time
+          createdBy: *user
+      sublists:
+        items: *rawRecord
+        example:
+        - otype: Sublist
+          <<: &record
+            oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
+            id: Highlight101
+            name: Highlight 101
+            description: This is *cool*!
+            iconColor: '37'
+            createdAt: *time
+            createdBy: *user
+          all: false
+          includes: [*task]
+          start: 1704153600000
+          due: 1716595200000
+      docs:
+        items: *rawRecord
+        example:
+        - otype: Doc
+          <<: *record
+      chats:
+        items: *rawRecord
+        example:
+        - otype: Chat
+          <<: *record
+      insights:
+        items: *rawRecord
+        example:
+        - otype: Insight
+          <<: *record
+          fields:
+            Total: # a formula
+              t: 11
+              u: SUM(Subtask.Amount)
+      dashboards:
+        items: *rawRecord
+        example:
+        - otype: Dashboard
+          <<: *record

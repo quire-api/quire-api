@@ -18,6 +18,10 @@ import io.swagger.annotations.ApiModelProperty;
  */
 public class FieldDefinition {
 
+    // AddFieldBody and UpdateFieldBody share this.
+    static final String LOOKUP_EXAMPLE =
+        "{\"Dyh2YkFcu9uLgLFIeN1kB4Ld\": 2, \"iDsPd.QP_qM.hN.Trymukn8b\": 1}";
+
     // The field-definition models of this package share these.
     static final String TYPES_BY_OWNER =
         "A project's field is one of `text`, `number`, `money`, `date`, "
@@ -169,7 +173,8 @@ public class FieldDefinition {
         value = "(`lookup` only) Map from lookup key to numeric value. "
               + "Keys are OIDs of the configured `lookupType` entity "
               + "(e.g. user OIDs when `lookupType=User`). Values are numbers. "
-              + "Example: `{\"abc123\": 1, \"def456\": 2}`."
+              + "Example: `{\"abc123\": 1, \"def456\": 2}`.",
+        example = LOOKUP_EXAMPLE
     )
     public Map<String, Number> getLookup() { return null; }
 

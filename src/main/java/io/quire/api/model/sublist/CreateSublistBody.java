@@ -10,7 +10,8 @@ public class CreateSublistBody extends CreateWorkBody {
 
     @ApiModelProperty(
         value = "(Optional) List of task OIDs to include in this sublist. "
-              + "All descendants of the specified tasks will be included as well."
+              + "All descendants of the specified tasks will be included as well.",
+        example = "[\"iuRRiKoyrxdBFhFTTo\"]"
     )
     public List<String> getIncludes() { return null; }
 

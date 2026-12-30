@@ -2782,13 +2782,12 @@ public class TaskResource {
         value = "Bulk-remove N tasks from a project by ID.",
         notes = "Example: `DELETE /task/bulk-remove/id/my_project`\n\n"
               + BULK_REMOVE_NOTES,
-        response = Object.class,
-        responseContainer = "List"
+        response = RemovedTasks.class
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — array of `{oid}` "
               + "elements (slots for not-found items are `null`).",
-            response = Object.class, responseContainer = "List"),
+            response = RemovedTasks.class),
         @ApiResponse(code = 400, message = "Bad Request — body not a JSON "
               + "array, empty, over the 300-item cap, or any item is "
               + "neither a string nor an integer (whole batch rolled back).",
@@ -2818,7 +2817,7 @@ public class TaskResource {
             value = BULK_REFS,
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = DRY_RUN_PARAM,
             example = "true",
@@ -2833,13 +2832,12 @@ public class TaskResource {
         value = "Bulk-remove N tasks from a project by OID.",
         notes = "Example: `DELETE /task/bulk-remove/0Mg3VQ8kWeiVbLH1PrjzUc89`\n\n"
               + BULK_REMOVE_NOTES,
-        response = Object.class,
-        responseContainer = "List"
+        response = RemovedTasks.class
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — array of `{oid}` "
               + "elements (slots for not-found items are `null`).",
-            response = Object.class, responseContainer = "List"),
+            response = RemovedTasks.class),
         @ApiResponse(code = 400, message = "Bad Request — body not a JSON "
               + "array, empty, over the 300-item cap, or any item is "
               + "neither a string nor an integer (whole batch rolled back).",
@@ -2868,7 +2866,7 @@ public class TaskResource {
             value = BULK_REFS,
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = DRY_RUN_PARAM,
             example = "true",
@@ -2919,7 +2917,7 @@ public class TaskResource {
             value = BULK_REFS,
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = "Reference task ID (the destination anchor for the "
                   + "whole batch), or `root` to move items to the project "
@@ -2990,7 +2988,7 @@ public class TaskResource {
             value = BULK_REFS,
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = "Reference task OID (the destination anchor for the "
                   + "whole batch), or `root` to move items to the project "
@@ -3063,7 +3061,7 @@ public class TaskResource {
             value = BULK_REFS,
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = "Target project ID. " + PERSONAL_TASKS,
             required = true,
@@ -3147,7 +3145,7 @@ public class TaskResource {
             value = BULK_REFS,
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = "Target project OID. " + PERSONAL_TASKS,
             required = true,
@@ -3239,7 +3237,7 @@ public class TaskResource {
             value = BULK_REFS + " Up to 300 items.",
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = APPROVE_STATE + " Applied to every task in the batch.",
             required = true,
@@ -3310,7 +3308,7 @@ public class TaskResource {
             value = BULK_REFS + " Up to 300 items.",
             required = true
         )
-        java.util.List<Object> data,
+        TaskRefs data,
         @ApiParam(
             value = APPROVE_STATE + " Applied to every task in the batch.",
             required = true,

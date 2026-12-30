@@ -26,7 +26,8 @@ public class UpdateAppvCatBody {
               + "approval in this category.\n\n"
               + "- `null`: anyone can request.\n"
               + "- `[]` (empty list): admins only.\n"
-              + "- List of user OIDs: those specific users."
+              + "- List of user OIDs: those specific users.",
+        example = "[\"" + AppvCat.REQUESTER + "\"]"
     )
     public List<String> getClaimers() { return null; }
 
@@ -35,7 +36,8 @@ public class UpdateAppvCatBody {
               + "reject, or request changes in this category.\n\n"
               + "- `null`: anyone can respond.\n"
               + "- `[]` (empty list): admins only.\n"
-              + "- List of user OIDs: those specific users."
+              + "- List of user OIDs: those specific users.",
+        example = "[\"" + AppvCat.APPROVER + "\"]"
     )
     public List<String> getApprovers() { return null; }
 }
