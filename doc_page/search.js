@@ -14,8 +14,9 @@ module.exports = function useSearch(store) {
     menu.getItemById = id => headings[id] || getItemById(id);
     let entries;
     store.search = {
-        search: async q => find(entries ||= [...menu.flatItems.filter(i => i.type !== 'group').map(i => entryOf(i, store)),
-            ...headingsOf(menu, headings)], q),
+        search: async q => grouped(find(entries ||= [...menu.flatItems.filter(i => i.type !== 'group').map(i => entryOf(i, store)),
+            ...headingsOf(menu, headings)], q), menu),
+        placesOf: ids => placesOf(ids.map(id => menu.getItemById(id))),
         dispose() {},
     };
     // redoc.config.js turns Redoc's index off; this turns only its box on again
@@ -90,7 +91,7 @@ function headingsOf(menu, headings) {
         let text = '';
         for (let e = h.nextElementSibling; e && !/^H[123]$/.test(e.tagName); e = e.nextElementSibling) text += ' ' + e.textContent;
         headings[h.id] = {
-            id: h.id, name, sidebarLabel: name, type: 'section', depth: 2, items: [], absoluteIdx: section.absoluteIdx,
+            id: h.id, name, sidebarLabel: name, type: 'section', depth: 2, items: [], section, absoluteIdx: section.absoluteIdx,
             activate() {
                 section.activate();
                 // After Redoc has scrolled to the section
@@ -140,4 +141,41 @@ function find(entries, q) {
     const best = {};
     for (const f of found) if (f.section) best[f.section] = Math.max(best[f.section] || 0, f.score);
     return found.filter(f => f.score >= NAME / 2 || !(best[f.meta] >= f.score)).sort((a, b) => b.score - a.score);
+}
+
+// ---- The groups: the results stand below the name of their top entry in the sidebar
+
+function topOf(item) {
+    item = item.section || item;
+    // The parent of a tag is "Operations", which says too little. An object has no entries below it, so
+    // it stands below "Objects"
+    while (item.parent && (item.parent.type !== 'group' || !item.items.length)) item = item.parent;
+    return item;
+}
+
+// The group with the best result first, and in a group the best result, so the best of all is the first
+function grouped(found, menu) {
+    const groups = new Map();
+    for (const { meta } of found) {
+        const top = topOf(menu.getItemById(meta)).id;
+        if (!groups.has(top)) groups.set(top, []);
+        groups.get(top).push(meta);
+    }
+    return [...groups.values()].flat().map((meta, i) => ({ meta, score: -i })); // Redoc sorts by the score
+}
+
+// What the list shows around each result: the name of the group above the first one, unless that is the
+// top entry itself, which then heads the group, and what tells results with the same name apart
+function placesOf(items) {
+    const tops = items.map(topOf);
+    return items.map((item, i) => {
+        const top = tops[i], isTop = item.id === top.id, isFirst = tops[i - 1]?.id !== top.id, name = item.sidebarLabel;
+        const twice = items.some((other, j) => j !== i && tops[j].id === top.id && other.sidebarLabel === name);
+        const hint = twice && !isTop ? item.section?.sidebarLabel || item.path?.trim() : undefined;
+        return {
+            isTop, hint, isHead: isTop && isFirst,
+            group: !isTop && isFirst ? top.sidebarLabel : undefined,
+            label: [name, hint, !isTop && top.sidebarLabel].filter(Boolean).join(', '),
+        };
+    });
 }

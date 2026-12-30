@@ -126,7 +126,7 @@
     // Enter opens the first result if none is chosen with the arrows
     root.querySelector('.search-input').addEventListener('keydown', e => {
       const results = '[data-role="search:results"] li';
-      if (e.key === 'Enter' && !root.querySelector(results + ' label.active')) root.querySelector(results)?.click();
+      if (e.key === 'Enter' && !root.querySelector(results + ' label.active')) root.querySelector(results + ' label')?.click();
     });
     performance.mark('rendered');
   });
