@@ -1,6 +1,6 @@
 info:
   description: The REST API of Quire. See the [API reference](https://quire.io/dev/api/) for the guides.
-  version: 1.0.422
+  version: 1.0.423
   title: Quire API
   x-logo:
     url: https://quire.io/s/img/quire_logo.svg
@@ -12921,65 +12921,6 @@ components:
           description: (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`.
           examples:
             - false
-        lookup:
-          type: object
-          description: (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers.
-          additionalProperties:
-            $ref: '#/components/schemas/Number'
-        options:
-          type: array
-          description: '(Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`.'
-          items:
-            $ref: '#/components/schemas/FieldOption'
-        locked:
-          type: boolean
-          description: '(Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
-          examples:
-            - false
-        clearOnDup:
-          type: boolean
-          description: (Optional) Clear this field when duplicating a task.
-          examples:
-            - false
-        editMembers:
-          type: array
-          description: (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
-          items:
-            type: string
-          examples:
-            - '["me"]'
-        withTime:
-          type: boolean
-          description: (Optional, `date` only) Include time-of-day in addition to the date.
-          examples:
-            - false
-        viewMembers:
-          type: array
-          description: (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows.
-          items:
-            type: string
-          examples:
-            - '["me", "john"]'
-        hidden:
-          type: boolean
-          description: (Optional) Hide this field from the task detail panel.
-          examples:
-            - false
-        multiple:
-          type: boolean
-          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
-          examples:
-            - true
-        lookupType:
-          type: string
-          description: '(Optional, `lookup` only) Source type for lookup keys. Default: `User`.'
-          enum:
-            - User
-            - Task
-            - Project
-            - Organization
-          examples:
-            - User
         ndecimal:
           type: integer
           format: int32
@@ -13023,11 +12964,70 @@ components:
             - checkbox
           examples:
             - number
+        lookupType:
+          type: string
+          description: '(Optional, `lookup` only) Source type for lookup keys. Default: `User`.'
+          enum:
+            - User
+            - Task
+            - Project
+            - Organization
+          examples:
+            - User
         conditionFormat:
           type: array
           description: (Optional) Conditional-format rules. Applicable to `date`, `number`, `money`, `duration`, `lookup`, and `formula` fields whose `resultType` resolves to one of those.
           items:
             $ref: '#/components/schemas/FieldConditionFormat'
+        options:
+          type: array
+          description: '(Optional, `select` only) Options, each an object with `name` and an optional `color` — not a plain string. Example: `[{"name": "High", "color": "13"}, {"name": "Low"}]`.'
+          items:
+            $ref: '#/components/schemas/FieldOption'
+        lookup:
+          type: object
+          description: (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers.
+          additionalProperties:
+            $ref: '#/components/schemas/Number'
+        withTime:
+          type: boolean
+          description: (Optional, `date` only) Include time-of-day in addition to the date.
+          examples:
+            - false
+        viewMembers:
+          type: array
+          description: (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows.
+          items:
+            type: string
+          examples:
+            - '["me", "john"]'
+        clearOnDup:
+          type: boolean
+          description: (Optional) Clear this field when duplicating a task.
+          examples:
+            - false
+        editMembers:
+          type: array
+          description: (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
+          items:
+            type: string
+          examples:
+            - '["me"]'
+        multiple:
+          type: boolean
+          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
+          examples:
+            - true
+        hidden:
+          type: boolean
+          description: (Optional) Hide this field from the task detail panel.
+          examples:
+            - false
+        locked:
+          type: boolean
+          description: '(Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
+          examples:
+            - false
         name:
           type: string
           description: Unique name for this field. Must be a non-empty string of at most 1,280 characters, and must not contain `}`, `"`, or `\`.
@@ -13064,11 +13064,6 @@ components:
           description: End timestamp (ISO 8601, UTC). Must be on or after `start`. Sub-second precision is truncated to whole seconds.
           examples:
             - '2026-04-26T10:30:00Z'
-        start:
-          type: string
-          description: Start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds.
-          examples:
-            - '2026-04-26T09:00:00Z'
         user:
           type: string
           description: (Optional) User identifier (OID, ID, or email) the log is credited to. Omitted, `null`, or empty defaults to the authenticated caller. Unknown users return `400 Bad Request`.
@@ -13084,14 +13079,14 @@ components:
           description: (Optional) Free-form note for the log. Omitted, `null`, or empty stores no note.
           examples:
             - Pair-programming session
+        start:
+          type: string
+          description: Start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds.
+          examples:
+            - '2026-04-26T09:00:00Z'
     Approval:
       type: object
       properties:
-        toggledAt:
-          type: string
-          description: Timestamp (UTC, ISO 8601) of the last state transition.
-          examples:
-            - '2026-04-24T10:05:00.000Z'
         category:
           type: string
           description: Identifier of the approval category this approval belongs to. The default category has id `""`.
@@ -13115,6 +13110,11 @@ components:
         approverRef:
           description: Approver as `{oid, id}` — same shape as `?return=compact`. Recommended over `approver` for callers using ID-based access. Present when `approver` is.
           $ref: '#/components/schemas/SimpleEntityWithId'
+        toggledAt:
+          type: string
+          description: Timestamp (UTC, ISO 8601) of the last state transition.
+          examples:
+            - '2026-04-24T10:05:00.000Z'
         state:
           type: string
           description: |-
@@ -13140,14 +13140,14 @@ components:
           description: 'Content of the companion comment (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. Required if the body is supplied. The server prepends a `<category>: <status>` line (status in the authorizing user''s language; no category name for the default category) and a blank line before this text, so this field should contain only the human-written message — do not include the header yourself.'
           examples:
             - Please tweak the wording.
-        asUser:
-          type: boolean
-          description: '(Optional) If `true`, the comment is attributed to the app rather than the authorizing user (*app-as-user*, as the `asUser` flag on `POST /comment`). Default: `false`. Either way, the authorizing user, not the app, follows the task, as for any comment.'
-          examples:
-            - false
         pinned:
           type: boolean
           description: '(Optional) Whether to pin the companion comment on the task. Default: `false`.'
+          examples:
+            - false
+        asUser:
+          type: boolean
+          description: '(Optional) If `true`, the comment is attributed to the app rather than the authorizing user (*app-as-user*, as the `asUser` flag on `POST /comment`). Default: `false`. Either way, the authorizing user, not the app, follows the task, as for any comment.'
           examples:
             - false
     AppvCat:
@@ -13197,14 +13197,14 @@ components:
           description: Approvers as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `approvers` for callers using ID-based access. Tri-state semantics match `approvers`.
           items:
             $ref: '#/components/schemas/SimpleEntityWithId'
-        createdBy:
-          description: User who created this category.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Timestamp (UTC, ISO 8601) when this category was created.
           examples:
             - '2026-04-24T10:00:00.000Z'
+        createdBy:
+          description: User who created this category.
+          $ref: '#/components/schemas/SimpleIdentity'
     Attachment:
       type: object
       properties:
@@ -13230,14 +13230,14 @@ components:
           description: File name of the attachment.
           examples:
             - file.txt
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     BulkUpdateTaskItem:
       type: object
       properties:
@@ -13252,175 +13252,6 @@ components:
           description: Target task ID, an integer; a `"#42"` string works too. Exactly one of `oid` / `id` must be supplied per item; both or neither is rejected with `400`. If it doesn't match a live task in the project, the item is skipped and its response slot is `null`.
           examples:
             - 42
-        description:
-          type: string
-          description: (Optional) New task description. An embedded `data:` image is rejected — upload the image as an attachment instead.
-          examples:
-            - This is a **cool** task.
-        tags:
-          type: array
-          description: |-
-            (Optional) Tags to replace the current tags on this task (OID or name).
-            This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`.
-            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
-          items:
-            type: string
-          examples:
-            - '["urgent", "design"]'
-        partner:
-          type: string
-          description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
-          examples:
-            - UI design team
-        addFollowers:
-          type: array
-          description: |-
-            (Optional) Followers to add (OID, ID, or email).
-            Special values:
-            - "me": the current user
-            - "inherit": include followers of the parent task
-            - "app": the application follows (receives notifications)
-
-            App follower syntax:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - '["me"]'
-        start:
-          type: string
-          description: |-
-            (Optional) Start date/time in UTC.
-
-            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-            Notes:
-            - Seconds are not supported.
-            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-          examples:
-            - '2026-05-01'
-        due:
-          type: string
-          description: |-
-            (Optional) Due date/time in UTC.
-
-            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-            Notes:
-            - Seconds are not supported.
-            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-            - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
-          examples:
-            - 2026-05-10T17:00Z
-        followers:
-          type: array
-          description: |-
-            (Optional) Followers to replace the current followers (OID, ID, or email).
-
-            Special values:
-            - `"me"`: the current user
-            - `"inherit"`: include followers of the parent task
-            - `"app"`: the application follows (receives notifications)
-
-            App follower syntax:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - '["bob@example.com"]'
-        removeFollowers:
-          type: array
-          description: |-
-            (Optional) Followers to remove (OID, ID, or email).
-
-            Special values:
-            - `"me"`: the current user
-            - `"inherit"`: remove followers that were inherited from the parent task
-            - `"app"`: the application
-
-            App follower syntax:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL.
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - '["bob@example.com"]'
-        addTags:
-          type: array
-          description: |-
-            (Optional) Tags to add to this task (OID or name).
-            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
-          items:
-            type: string
-          examples:
-            - '["urgent"]'
-        removeTags:
-          type: array
-          description: |-
-            (Optional) Tags to remove from this task (OID or name).
-            Tag names are case-insensitive. An unknown tag is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - '["draft"]'
-        addAssignees:
-          type: array
-          description: |-
-            (Optional) Assignees to add (OID, ID, or email).
-            Special values:
-            - "me": the current user
-            - "inherit": include all assignees of the parent task
-
-            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - '["me"]'
-        removeAssignees:
-          type: array
-          description: |-
-            (Optional) Assignees to remove (OID, ID, or email).
-
-            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
-          items:
-            type: string
-          examples:
-            - '["alice@example.com"]'
-        addSuccessors:
-          type: array
-          description: |-
-            (Optional) Successors to add (task OID or ID).
-
-            IDs can be specified as `#id` or `id`. Integer IDs are also accepted.
-          items:
-            type: string
-          examples:
-            - '["#13"]'
-        assignees:
-          type: array
-          description: |-
-            (Optional) Assignees to replace the current assignees (OID, ID, or email).
-            This replaces all existing assignees. To modify incrementally, use `addAssignees` or `removeAssignees`.
-
-            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
-
-            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - '["me", "alice@example.com"]'
         recurrence:
           description: |-
             (Optional) Makes the task repeat, replacing its current recurrence, if any. `null` stops it repeating.
@@ -13438,25 +13269,6 @@ components:
 
             A recurring task always has a `due`. If the task has none and `due` is omitted, it is derived from the recurrence: the nearest occurrence since today. The request is rejected if the derived due precedes `start`; specify `due` explicitly in that case.
           $ref: '#/components/schemas/Recurrence'
-        peekaboo:
-          description: |-
-            (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
-
-            - `true`: Hide indefinitely (task and subtasks).
-            - positive integer up to 10000: Number of days to hide.
-            - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
-            - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
-            - `false`: Undo previous peekaboo.
-
-            If the task is already hidden, any value but `false` changes when it shows again (`true`: never), along with the subtasks hidden with it. A subtask can't show again before its hidden parent: an earlier time, or any time if the parent is hidden indefinitely, is rejected with `400`.
-
-            When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
-          examples:
-            - true
-          oneOf:
-            - type: boolean
-            - type: integer
-            - type: string
         section:
           type: boolean
           description: (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied.
@@ -13465,13 +13277,6 @@ components:
         milestone:
           type: boolean
           description: (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too.
-          examples:
-            - true
-        asUser:
-          type: boolean
-          description: |-
-            (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
-            Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
           examples:
             - true
         successors:
@@ -13503,6 +13308,111 @@ components:
             A field you can't view or edit (the definition's `viewMembers` and `editMembers`) is rejected with `400`; `locked` stops editing in Quire only, not through the API.
 
             Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`.
+        addTags:
+          type: array
+          description: |-
+            (Optional) Tags to add to this task (OID or name).
+            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
+          items:
+            type: string
+          examples:
+            - '["urgent"]'
+        removeTags:
+          type: array
+          description: |-
+            (Optional) Tags to remove from this task (OID or name).
+            Tag names are case-insensitive. An unknown tag is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - '["draft"]'
+        addAssignees:
+          type: array
+          description: |-
+            (Optional) Assignees to add (OID, ID, or email).
+            Special values:
+            - "me": the current user
+            - "inherit": include all assignees of the parent task
+
+            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - '["me"]'
+        description:
+          type: string
+          description: (Optional) New task description. An embedded `data:` image is rejected — upload the image as an attachment instead.
+          examples:
+            - This is a **cool** task.
+        removeAssignees:
+          type: array
+          description: |-
+            (Optional) Assignees to remove (OID, ID, or email).
+
+            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+          items:
+            type: string
+          examples:
+            - '["alice@example.com"]'
+        asUser:
+          type: boolean
+          description: |-
+            (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
+            Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
+          examples:
+            - true
+        addSuccessors:
+          type: array
+          description: |-
+            (Optional) Successors to add (task OID or ID).
+
+            IDs can be specified as `#id` or `id`. Integer IDs are also accepted.
+          items:
+            type: string
+          examples:
+            - '["#13"]'
+        assignees:
+          type: array
+          description: |-
+            (Optional) Assignees to replace the current assignees (OID, ID, or email).
+            This replaces all existing assignees. To modify incrementally, use `addAssignees` or `removeAssignees`.
+
+            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+
+            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - '["me", "alice@example.com"]'
+        peekaboo:
+          description: |-
+            (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
+
+            - `true`: Hide indefinitely (task and subtasks).
+            - positive integer up to 10000: Number of days to hide.
+            - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
+            - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
+            - `false`: Undo previous peekaboo.
+
+            If the task is already hidden, any value but `false` changes when it shows again (`true`: never), along with the subtasks hidden with it. A subtask can't show again before its hidden parent: an earlier time, or any time if the parent is hidden indefinitely, is rejected with `400`.
+
+            When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
+          examples:
+            - true
+          oneOf:
+            - type: boolean
+            - type: integer
+            - type: string
+        tags:
+          type: array
+          description: |-
+            (Optional) Tags to replace the current tags on this task (OID or name).
+            This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`.
+            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
+          items:
+            type: string
+          examples:
+            - '["urgent", "design"]'
         removeSuccessors:
           type: array
           description: |-
@@ -13513,6 +13423,96 @@ components:
             type: string
           examples:
             - '["#13"]'
+        start:
+          type: string
+          description: |-
+            (Optional) Start date/time in UTC.
+
+            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+            Notes:
+            - Seconds are not supported.
+            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+          examples:
+            - '2026-05-01'
+        followers:
+          type: array
+          description: |-
+            (Optional) Followers to replace the current followers (OID, ID, or email).
+
+            Special values:
+            - `"me"`: the current user
+            - `"inherit"`: include followers of the parent task
+            - `"app"`: the application follows (receives notifications)
+
+            App follower syntax:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - '["bob@example.com"]'
+        partner:
+          type: string
+          description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
+          examples:
+            - UI design team
+        addFollowers:
+          type: array
+          description: |-
+            (Optional) Followers to add (OID, ID, or email).
+            Special values:
+            - "me": the current user
+            - "inherit": include followers of the parent task
+            - "app": the application follows (receives notifications)
+
+            App follower syntax:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - '["me"]'
+        removeFollowers:
+          type: array
+          description: |-
+            (Optional) Followers to remove (OID, ID, or email).
+
+            Special values:
+            - `"me"`: the current user
+            - `"inherit"`: remove followers that were inherited from the parent task
+            - `"app"`: the application
+
+            App follower syntax:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL.
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - '["bob@example.com"]'
+        due:
+          type: string
+          description: |-
+            (Optional) Due date/time in UTC.
+
+            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+            Notes:
+            - Seconds are not supported.
+            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+            - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
+          examples:
+            - 2026-05-10T17:00Z
         name:
           type: string
           description: (Optional) New task name.
@@ -13585,14 +13585,14 @@ components:
           description: URL of this chat on the Quire website.
           examples:
             - https://quire.io/w/my_project?chat=Highlight101
-        nameHtml:
-          type: string
-          description: Name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Highlight 101
         nameText:
           type: string
           description: Name with Markdown removed.
+          examples:
+            - Highlight 101
+        nameHtml:
+          type: string
+          description: Name rendered as an HTML fragment converted from Markdown.
           examples:
             - Highlight 101
         name:
@@ -13673,14 +13673,14 @@ components:
         owner:
           description: Project this chat channel belongs to.
           $ref: '#/components/schemas/ChatOwner'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     ChatOwner:
       type: object
       properties:
@@ -13752,6 +13752,11 @@ components:
           description: Emoji reactions to this comment, in the order they were first added. Omitted if none. To add or remove the caller's reactions, use `POST /comment/add-emoji/{commentOid}/{emojis}` and `DELETE /comment/remove-emoji/{commentOid}/{emojis}`.
           items:
             $ref: '#/components/schemas/CommentEmoji'
+        editedAt:
+          type: string
+          description: Timestamp (UTC, ISO 8601) when this comment was last edited. Omitted if never edited.
+          examples:
+            - '2018-12-22T02:06:58.158Z'
         url:
           type: string
           description: URL of this comment on the Quire website.
@@ -13766,22 +13771,17 @@ components:
         editedBy:
           description: User who last edited this comment. Omitted if never edited.
           $ref: '#/components/schemas/SimpleIdentity'
-        editedAt:
-          type: string
-          description: Timestamp (UTC, ISO 8601) when this comment was last edited. Omitted if never edited.
-          examples:
-            - '2018-12-22T02:06:58.158Z'
         owner:
           description: Task or chat channel this comment was added to.
           $ref: '#/components/schemas/CommentOwner'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     CommentEmoji:
       type: object
       properties:
@@ -13962,16 +13962,16 @@ components:
           description: Content of the new comment (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
           examples:
             - Adjust style
-        asUser:
-          type: boolean
-          description: '(Optional) If true, marks this comment as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). Either way, the authorizing user, not the app, follows the task or chat commented on.'
-          examples:
-            - true
         pinned:
           type: boolean
           description: '(Optional) Whether to pin this comment. Default: false.'
           examples:
             - false
+        asUser:
+          type: boolean
+          description: '(Optional) If true, marks this comment as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user. Default: false (created by the authorizing user). Either way, the authorizing user, not the app, follows the task or chat commented on.'
+          examples:
+            - true
     CreateDashboardBody:
       type: object
       required:
@@ -14596,87 +14596,6 @@ components:
       required:
         - name
       properties:
-        description:
-          type: string
-          description: (Optional) A description of the task. An embedded `data:` image is rejected — upload the image as an attachment instead.
-          examples:
-            - This is a *cool* task.
-        tasks:
-          type: array
-          description: (Optional) List of subtasks to create along with this task. Each one, at any depth, costs 1 rate-limit unit and counts toward the per-call cap of 300 tasks and the plan's per-minute limit; see [Rate Limits](#rate-limits).
-          items:
-            $ref: '#/components/schemas/CreateTaskBody'
-        tags:
-          type: array
-          description: |-
-            (Optional) A list of tag OIDs or names to be added to the new task.
-            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
-          items:
-            type: string
-          examples:
-            - - X6nmx9XjEO2wKbqeB1pRT43C
-        partner:
-          type: string
-          description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, such as `null`, is rejected with `400`.'
-          examples:
-            - UI design team
-        start:
-          type: string
-          description: |-
-            (Optional) Start date/time in UTC.
-
-            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-            Notes:
-            - Seconds are not supported.
-            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-          examples:
-            - '2026-05-01'
-        due:
-          type: string
-          description: |-
-            (Optional) Due date/time in UTC.
-
-            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-            Notes:
-            - Seconds are not supported.
-            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-          examples:
-            - 2026-05-10T17:00Z
-        followers:
-          type: array
-          description: |-
-            (Optional) List of user identifiers (OID, ID, or email) who follow this task. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow.
-
-            - Use "me" for the current user.
-            - Use "inherit" to include followers of the parent task.
-            - Use "app" for the application itself to follow (receive notifications).
-
-            For app followers, additional syntaxes are supported:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-          items:
-            type: string
-          examples:
-            - - tzufRLqCnud74dARyDSvjWDl
-        assignees:
-          type: array
-          description: |-
-            (Optional) A list of user identifiers (OID, ID, or email) to assign this task to.
-
-            - Use "me" to indicate the current user.
-            - Use "inherit" to include all assignees of the parent task.
-
-            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - - 6QMKkEPBVWETLWrXqws94ALU
         recurrence:
           description: |-
             (Optional) Makes the task repeat. Omit it for a task that doesn't repeat.
@@ -14694,25 +14613,6 @@ components:
 
             A recurring task always has a `due`. If `due` is omitted, it is derived from the recurrence: the nearest occurrence since today. The request is rejected if the derived due precedes `start`; specify `due` explicitly in that case.
           $ref: '#/components/schemas/Recurrence'
-        peekaboo:
-          description: |-
-            (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
-
-            - `true`: Hide indefinitely.
-            - positive integer up to 10000: Number of days to hide.
-            - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
-            - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
-            - `false`: Cancel previous peekaboo.
-
-            When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
-
-            Default: false.
-          examples:
-            - true
-          oneOf:
-            - type: boolean
-            - type: integer
-            - type: string
         section:
           type: boolean
           description: '(Optional) Whether this task is a section. Default: false.'
@@ -14721,13 +14621,6 @@ components:
         milestone:
           type: boolean
           description: '(Optional) Whether this task is a milestone. Default: false.'
-          examples:
-            - true
-        asUser:
-          type: boolean
-          description: |-
-            (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
-            Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`.
           examples:
             - true
         successors:
@@ -14757,6 +14650,113 @@ components:
             - Multi-value (fields configured with `multiple: true`): provide a list.
 
             Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`.
+        description:
+          type: string
+          description: (Optional) A description of the task. An embedded `data:` image is rejected — upload the image as an attachment instead.
+          examples:
+            - This is a *cool* task.
+        tasks:
+          type: array
+          description: (Optional) List of subtasks to create along with this task. Each one, at any depth, costs 1 rate-limit unit and counts toward the per-call cap of 300 tasks and the plan's per-minute limit; see [Rate Limits](#rate-limits).
+          items:
+            $ref: '#/components/schemas/CreateTaskBody'
+        asUser:
+          type: boolean
+          description: |-
+            (Optional) If true, marks this task as created by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
+            Default: false (created by the authorizing user). In `bulk-add`, each item has its own. A nested task's `asUser` must match its top-level task's (a tree is created by one author); otherwise the call is rejected with `400`.
+          examples:
+            - true
+        assignees:
+          type: array
+          description: |-
+            (Optional) A list of user identifiers (OID, ID, or email) to assign this task to.
+
+            - Use "me" to indicate the current user.
+            - Use "inherit" to include all assignees of the parent task.
+
+            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - - 6QMKkEPBVWETLWrXqws94ALU
+        peekaboo:
+          description: |-
+            (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
+
+            - `true`: Hide indefinitely.
+            - positive integer up to 10000: Number of days to hide.
+            - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
+            - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
+            - `false`: Cancel previous peekaboo.
+
+            When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
+
+            Default: false.
+          examples:
+            - true
+          oneOf:
+            - type: boolean
+            - type: integer
+            - type: string
+        tags:
+          type: array
+          description: |-
+            (Optional) A list of tag OIDs or names to be added to the new task.
+            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
+          items:
+            type: string
+          examples:
+            - - X6nmx9XjEO2wKbqeB1pRT43C
+        start:
+          type: string
+          description: |-
+            (Optional) Start date/time in UTC.
+
+            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+            Notes:
+            - Seconds are not supported.
+            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+          examples:
+            - '2026-05-01'
+        followers:
+          type: array
+          description: |-
+            (Optional) List of user identifiers (OID, ID, or email) who follow this task. Only those listed, and anyone @mentioned in the description, follow it, so include `"me"` for the current user to follow.
+
+            - Use "me" for the current user.
+            - Use "inherit" to include followers of the parent task.
+            - Use "app" for the application itself to follow (receive notifications).
+
+            For app followers, additional syntaxes are supported:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+          items:
+            type: string
+          examples:
+            - - tzufRLqCnud74dARyDSvjWDl
+        partner:
+          type: string
+          description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, such as `null`, is rejected with `400`.'
+          examples:
+            - UI design team
+        due:
+          type: string
+          description: |-
+            (Optional) Due date/time in UTC.
+
+            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+            Notes:
+            - Seconds are not supported.
+            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+          examples:
+            - 2026-05-10T17:00Z
         name:
           type: string
           description: The name of the task.
@@ -14806,14 +14806,14 @@ components:
           description: URL of this dashboard on the Quire website.
           examples:
             - https://quire.io/w/my_project?dashboard=Board101
-        nameHtml:
-          type: string
-          description: Name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Highlight 101
         nameText:
           type: string
           description: Name with Markdown removed.
+          examples:
+            - Highlight 101
+        nameHtml:
+          type: string
+          description: Name rendered as an HTML fragment converted from Markdown.
           examples:
             - Highlight 101
         name:
@@ -14884,14 +14884,14 @@ components:
         owner:
           description: Owner this dashboard belongs to.
           $ref: '#/components/schemas/DashboardOwner'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     DashboardOwner:
       type: object
       properties:
@@ -14938,14 +14938,14 @@ components:
           description: URL of this document on the Quire website.
           examples:
             - https://quire.io/w/my_project?doc=Highlight101
-        nameHtml:
-          type: string
-          description: Name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Highlight 101
         nameText:
           type: string
           description: Name with Markdown removed.
+          examples:
+            - Highlight 101
+        nameHtml:
+          type: string
+          description: Name rendered as an HTML fragment converted from Markdown.
           examples:
             - Highlight 101
         name:
@@ -15026,14 +15026,14 @@ components:
         owner:
           description: 'Owner this document belongs to: a project, organization, folder, or smart folder.'
           $ref: '#/components/schemas/DocOwner'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     DocOwner:
       type: object
       properties:
@@ -15106,11 +15106,6 @@ components:
           $ref: '#/components/schemas/Number'
           examples:
             - '200'
-        color:
-          type: string
-          description: 'Palette color index. Format: two digits `[0-5][0-7]` (first = row 0-5, second = column 0-7). Examples: `00`, `13`, `57`. NOT a CSS hex color.'
-          examples:
-            - '42'
         op:
           type: string
           description: (Value fields) Comparison operator.
@@ -15141,6 +15136,11 @@ components:
             - nextWeek
           examples:
             - today
+        color:
+          type: string
+          description: 'Palette color index. Format: two digits `[0-5][0-7]` (first = row 0-5, second = column 0-7). Examples: `00`, `13`, `57`. NOT a CSS hex color.'
+          examples:
+            - '42'
         first:
           description: (Value fields) First operand. For `duration`, must be an integer number of seconds.
           $ref: '#/components/schemas/Number'
@@ -15166,65 +15166,6 @@ components:
           description: (Optional) Whether guests and the visitors of a public project or of a share link can't view this field and its values. Present only when `viewMembers` is absent, the one case where it is a choice; with `viewMembers`, the field is always hidden from them.
           examples:
             - false
-        lookup:
-          type: object
-          description: '(`lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. Example: `{"abc123": 1, "def456": 2}`.'
-          additionalProperties:
-            $ref: '#/components/schemas/Number'
-        options:
-          type: array
-          description: (`select` only) Option list.
-          items:
-            $ref: '#/components/schemas/FieldOption'
-        locked:
-          type: boolean
-          description: '(Optional) Whether the values are locked: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
-          examples:
-            - false
-        clearOnDup:
-          type: boolean
-          description: (Optional) Clear this field when duplicating a task.
-          examples:
-            - false
-        editMembers:
-          type: array
-          description: (Optional) The users who can edit the values; an admin not named can't. An empty list means the admins only. Absent means anyone who can edit the task. Editing also requires viewing the field. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
-          items:
-            $ref: '#/components/schemas/SimpleIdentity'
-          examples:
-            - '[]'
-        withTime:
-          type: boolean
-          description: (Optional, `date` only) Include time-of-day in addition to the date.
-          examples:
-            - false
-        viewMembers:
-          type: array
-          description: (Optional) The users who can view this field's values; an admin not named sees the definition, not the values. An empty list means the admins only. Absent means everyone `private` allows. The API returns only the fields the caller can view, and only their values on a task.
-          items:
-            $ref: '#/components/schemas/SimpleIdentity'
-          examples:
-            - '[{"oid":"iDsPd.QP_qM.hN.Trymukn8b","id":"john","name":"John"}]'
-        hidden:
-          type: boolean
-          description: (Optional) Hide this field from the task detail panel.
-          examples:
-            - false
-        multiple:
-          type: boolean
-          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
-          examples:
-            - true
-        lookupType:
-          type: string
-          description: '(Optional, `lookup` only) Source type for lookup keys. Default: `User`.'
-          enum:
-            - User
-            - Task
-            - Project
-            - Organization
-          examples:
-            - User
         ndecimal:
           type: integer
           format: int32
@@ -15268,6 +15209,16 @@ components:
             - checkbox
           examples:
             - number
+        lookupType:
+          type: string
+          description: '(Optional, `lookup` only) Source type for lookup keys. Default: `User`.'
+          enum:
+            - User
+            - Task
+            - Project
+            - Organization
+          examples:
+            - User
         conditionFormat:
           type: array
           description: '(Optional) Conditional-format rules. Applicable to `date` (date rules use `when`) and to `number`/`money`/`duration`/`lookup` (value rules use `op`/`first`/`second`). A `formula` is resolved by its `resultType`: `date` → date rules, `number`/`money`/`duration` → value rules.'
@@ -15278,6 +15229,55 @@ components:
           description: Whether you can set this field's values through the API, on the tasks you can edit (changing the definition needs an admin). `false` for a `formula` field, when you can't edit tasks in the project (a guest, or an app not granted editing tasks), and for a field whose `viewMembers` or `editMembers` leaves you out (an empty list admits only the admins). `locked` doesn't count, since the API ignores it. A project's fields only, and not in webhooks; ignored when adding or updating a field.
           examples:
             - true
+        options:
+          type: array
+          description: (`select` only) Option list.
+          items:
+            $ref: '#/components/schemas/FieldOption'
+        lookup:
+          type: object
+          description: '(`lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. Example: `{"abc123": 1, "def456": 2}`.'
+          additionalProperties:
+            $ref: '#/components/schemas/Number'
+        withTime:
+          type: boolean
+          description: (Optional, `date` only) Include time-of-day in addition to the date.
+          examples:
+            - false
+        viewMembers:
+          type: array
+          description: (Optional) The users who can view this field's values; an admin not named sees the definition, not the values. An empty list means the admins only. Absent means everyone `private` allows. The API returns only the fields the caller can view, and only their values on a task.
+          items:
+            $ref: '#/components/schemas/SimpleIdentity'
+          examples:
+            - '[{"oid":"iDsPd.QP_qM.hN.Trymukn8b","id":"john","name":"John"}]'
+        clearOnDup:
+          type: boolean
+          description: (Optional) Clear this field when duplicating a task.
+          examples:
+            - false
+        editMembers:
+          type: array
+          description: (Optional) The users who can edit the values; an admin not named can't. An empty list means the admins only. Absent means anyone who can edit the task. Editing also requires viewing the field. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
+          items:
+            $ref: '#/components/schemas/SimpleIdentity'
+          examples:
+            - '[]'
+        multiple:
+          type: boolean
+          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
+          examples:
+            - true
+        hidden:
+          type: boolean
+          description: (Optional) Hide this field from the task detail panel.
+          examples:
+            - false
+        locked:
+          type: boolean
+          description: '(Optional) Whether the values are locked: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
+          examples:
+            - false
         type:
           type: string
           description: Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`.
@@ -15324,65 +15324,6 @@ components:
           description: (Optional) Whether guests and the visitors of a public project or of a share link can't view this field and its values. Present only when `viewMembers` is absent, the one case where it is a choice; with `viewMembers`, the field is always hidden from them.
           examples:
             - false
-        lookup:
-          type: object
-          description: '(`lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. Example: `{"abc123": 1, "def456": 2}`.'
-          additionalProperties:
-            $ref: '#/components/schemas/Number'
-        options:
-          type: array
-          description: (`select` only) Option list.
-          items:
-            $ref: '#/components/schemas/FieldOption'
-        locked:
-          type: boolean
-          description: '(Optional) Whether the values are locked: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
-          examples:
-            - false
-        clearOnDup:
-          type: boolean
-          description: (Optional) Clear this field when duplicating a task.
-          examples:
-            - false
-        editMembers:
-          type: array
-          description: (Optional) The users who can edit the values; an admin not named can't. An empty list means the admins only. Absent means anyone who can edit the task. Editing also requires viewing the field. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
-          items:
-            $ref: '#/components/schemas/SimpleIdentity'
-          examples:
-            - '[]'
-        withTime:
-          type: boolean
-          description: (Optional, `date` only) Include time-of-day in addition to the date.
-          examples:
-            - false
-        viewMembers:
-          type: array
-          description: (Optional) The users who can view this field's values; an admin not named sees the definition, not the values. An empty list means the admins only. Absent means everyone `private` allows. The API returns only the fields the caller can view, and only their values on a task.
-          items:
-            $ref: '#/components/schemas/SimpleIdentity'
-          examples:
-            - '[{"oid":"iDsPd.QP_qM.hN.Trymukn8b","id":"john","name":"John"}]'
-        hidden:
-          type: boolean
-          description: (Optional) Hide this field from the task detail panel.
-          examples:
-            - false
-        multiple:
-          type: boolean
-          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
-          examples:
-            - true
-        lookupType:
-          type: string
-          description: '(Optional, `lookup` only) Source type for lookup keys. Default: `User`.'
-          enum:
-            - User
-            - Task
-            - Project
-            - Organization
-          examples:
-            - User
         ndecimal:
           type: integer
           format: int32
@@ -15426,6 +15367,16 @@ components:
             - checkbox
           examples:
             - number
+        lookupType:
+          type: string
+          description: '(Optional, `lookup` only) Source type for lookup keys. Default: `User`.'
+          enum:
+            - User
+            - Task
+            - Project
+            - Organization
+          examples:
+            - User
         conditionFormat:
           type: array
           description: '(Optional) Conditional-format rules. Applicable to `date` (date rules use `when`) and to `number`/`money`/`duration`/`lookup` (value rules use `op`/`first`/`second`). A `formula` is resolved by its `resultType`: `date` → date rules, `number`/`money`/`duration` → value rules.'
@@ -15436,6 +15387,55 @@ components:
           description: Whether you can set this field's values through the API, on the tasks you can edit (changing the definition needs an admin). `false` for a `formula` field, when you can't edit tasks in the project (a guest, or an app not granted editing tasks), and for a field whose `viewMembers` or `editMembers` leaves you out (an empty list admits only the admins). `locked` doesn't count, since the API ignores it. A project's fields only, and not in webhooks; ignored when adding or updating a field.
           examples:
             - true
+        options:
+          type: array
+          description: (`select` only) Option list.
+          items:
+            $ref: '#/components/schemas/FieldOption'
+        lookup:
+          type: object
+          description: '(`lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs when `lookupType=User`). Values are numbers. Example: `{"abc123": 1, "def456": 2}`.'
+          additionalProperties:
+            $ref: '#/components/schemas/Number'
+        withTime:
+          type: boolean
+          description: (Optional, `date` only) Include time-of-day in addition to the date.
+          examples:
+            - false
+        viewMembers:
+          type: array
+          description: (Optional) The users who can view this field's values; an admin not named sees the definition, not the values. An empty list means the admins only. Absent means everyone `private` allows. The API returns only the fields the caller can view, and only their values on a task.
+          items:
+            $ref: '#/components/schemas/SimpleIdentity'
+          examples:
+            - '[{"oid":"iDsPd.QP_qM.hN.Trymukn8b","id":"john","name":"John"}]'
+        clearOnDup:
+          type: boolean
+          description: (Optional) Clear this field when duplicating a task.
+          examples:
+            - false
+        editMembers:
+          type: array
+          description: (Optional) The users who can edit the values; an admin not named can't. An empty list means the admins only. Absent means anyone who can edit the task. Editing also requires viewing the field. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
+          items:
+            $ref: '#/components/schemas/SimpleIdentity'
+          examples:
+            - '[]'
+        multiple:
+          type: boolean
+          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
+          examples:
+            - true
+        hidden:
+          type: boolean
+          description: (Optional) Hide this field from the task detail panel.
+          examples:
+            - false
+        locked:
+          type: boolean
+          description: '(Optional) Whether the values are locked: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
+          examples:
+            - false
         type:
           type: string
           description: Field type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`.
@@ -15479,14 +15479,14 @@ components:
           description: URL of this insight view on the Quire website.
           examples:
             - https://quire.io/w/my_project?insight=View101
-        nameHtml:
-          type: string
-          description: Name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Highlight 101
         nameText:
           type: string
           description: Name with Markdown removed.
+          examples:
+            - Highlight 101
+        nameHtml:
+          type: string
+          description: Name rendered as an HTML fragment converted from Markdown.
           examples:
             - Highlight 101
         name:
@@ -15562,14 +15562,14 @@ components:
         owner:
           description: Owner this insight belongs to.
           $ref: '#/components/schemas/InsightOwner'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     InsightOwner:
       type: object
       properties:
@@ -15623,14 +15623,14 @@ components:
           description: Organization email address.
           examples:
             - info@company.com
-        nameHtml:
-          type: string
-          description: Organization name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - My Organization
         nameText:
           type: string
           description: Organization name with Markdown removed.
+          examples:
+            - My Organization
+        nameHtml:
+          type: string
+          description: Organization name rendered as an HTML fragment converted from Markdown.
           examples:
             - My Organization
         name:
@@ -15688,14 +15688,14 @@ components:
           description: Users who follow this organization.
           items:
             $ref: '#/components/schemas/SimpleIdentity'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     OrganizationWithPlan:
       type: object
       properties:
@@ -15709,14 +15709,14 @@ components:
           description: Organization email address.
           examples:
             - info@company.com
-        nameHtml:
-          type: string
-          description: Organization name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - My Organization
         nameText:
           type: string
           description: Organization name with Markdown removed.
+          examples:
+            - My Organization
+        nameHtml:
+          type: string
+          description: Organization name rendered as an HTML fragment converted from Markdown.
           examples:
             - My Organization
         name:
@@ -15777,14 +15777,14 @@ components:
           description: Users who follow this organization.
           items:
             $ref: '#/components/schemas/SimpleIdentity'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     Partner:
       type: object
       properties:
@@ -15811,14 +15811,14 @@ components:
         project:
           description: The project this external team belongs to.
           $ref: '#/components/schemas/SimpleIdentity'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     Project:
       type: object
       properties:
@@ -15834,6 +15834,12 @@ components:
           description: Total number of tasks in this project.
           examples:
             - 30
+        rootCount:
+          type: integer
+          format: int32
+          description: Number of root (top-level) tasks in this project.
+          examples:
+            - 5
         url:
           type: string
           description: URL of this project on the Quire website.
@@ -15842,22 +15848,16 @@ components:
         organization:
           description: Organization this project belongs to.
           $ref: '#/components/schemas/SimpleIdentity'
-        nameHtml:
-          type: string
-          description: Project name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - My Project
         nameText:
           type: string
           description: Project name with Markdown removed.
           examples:
             - My Project
-        rootCount:
-          type: integer
-          format: int32
-          description: Number of root (top-level) tasks in this project.
+        nameHtml:
+          type: string
+          description: Project name rendered as an HTML fragment converted from Markdown.
           examples:
-            - 5
+            - My Project
         name:
           type: string
           description: Display name of the project (Markdown supported).
@@ -15898,9 +15898,14 @@ components:
           description: Object identifier (OID), a UUID-like unique string.
           examples:
             - Dyh2YkFcu9uLgLFIeN1kB4Ld
-        archivedAt:
+        editedAt:
           type: string
-          description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
+          description: Timestamp (UTC, ISO 8601) when this record was last edited.
+          examples:
+            - '2018-12-22T02:06:58.158Z'
+        publicAt:
+          type: string
+          description: Timestamp (UTC, ISO 8601) when this project was made public. Omitted if not public.
           examples:
             - '2018-12-22T02:06:58.158Z'
         start:
@@ -15913,26 +15918,21 @@ components:
           description: Target due date for this project, `yyyy-MM-dd`. Omitted if not set.
           examples:
             - '2024-05-25'
-        publicAt:
+        archivedAt:
           type: string
-          description: Timestamp (UTC, ISO 8601) when this project was made public. Omitted if not public.
+          description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
           examples:
             - '2018-12-22T02:06:58.158Z'
-        editedAt:
-          type: string
-          description: Timestamp (UTC, ISO 8601) when this record was last edited.
-          examples:
-            - '2018-12-22T02:06:58.158Z'
-        followers:
-          type: array
-          description: Users who follow this project.
-          items:
-            $ref: '#/components/schemas/SimpleIdentity'
         attachments:
           type: array
           description: Attachments associated with this project.
           items:
             $ref: '#/components/schemas/Attachment'
+        followers:
+          type: array
+          description: Users who follow this project.
+          items:
+            $ref: '#/components/schemas/SimpleIdentity'
         approvalCategories:
           type: array
           description: Approval categories defined on this project. Use the `add-appv-cat`, `update-appv-cat`, and `remove-appv-cat` extensions to mutate entries. Null when only the implicit default category is in effect.
@@ -15943,14 +15943,14 @@ components:
           description: Custom-field definitions for this project, keyed by field name. Use the `add-field`, `update-field`, `remove-field`, `rename-field`, and `move-field` extensions to mutate entries.
           additionalProperties:
             $ref: '#/components/schemas/FieldDefinition'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     ProjectJsonMap:
       type: object
       properties:
@@ -15966,25 +15966,6 @@ components:
             type: object
             additionalProperties:
               type: object
-        tags:
-          type: array
-          description: The project's tags, and its organization's global tags.
-          items:
-            type: object
-            additionalProperties:
-              type: object
-        users:
-          type: array
-          description: The users the export refers to, such as members, creators and assignees.
-          items:
-            type: object
-            additionalProperties:
-              type: object
-        oid:
-          type: string
-          description: Object identifier (OID), a UUID-like unique string.
-          examples:
-            - Dyh2YkFcu9uLgLFIeN1kB4Ld
         partners:
           type: array
           description: The project's external teams. Omitted when the user is in an external team.
@@ -16034,6 +16015,25 @@ components:
             type: object
             additionalProperties:
               type: object
+        tags:
+          type: array
+          description: The project's tags, and its organization's global tags.
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        users:
+          type: array
+          description: The users the export refers to, such as members, creators and assignees.
+          items:
+            type: object
+            additionalProperties:
+              type: object
+        oid:
+          type: string
+          description: Object identifier (OID), a UUID-like unique string.
+          examples:
+            - Dyh2YkFcu9uLgLFIeN1kB4Ld
         name:
           type: string
           description: Display name of the project.
@@ -16065,6 +16065,12 @@ components:
           description: Total number of tasks in this project.
           examples:
             - 30
+        rootCount:
+          type: integer
+          format: int32
+          description: Number of root (top-level) tasks in this project.
+          examples:
+            - 5
         url:
           type: string
           description: URL of this project on the Quire website.
@@ -16073,22 +16079,16 @@ components:
         organization:
           description: Organization this project belongs to.
           $ref: '#/components/schemas/SimpleIdentity'
-        nameHtml:
-          type: string
-          description: Project name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - My Project
         nameText:
           type: string
           description: Project name with Markdown removed.
           examples:
             - My Project
-        rootCount:
-          type: integer
-          format: int32
-          description: Number of root (top-level) tasks in this project.
+        nameHtml:
+          type: string
+          description: Project name rendered as an HTML fragment converted from Markdown.
           examples:
-            - 5
+            - My Project
         name:
           type: string
           description: Display name of the project (Markdown supported).
@@ -16132,9 +16132,14 @@ components:
         subscription:
           description: Subscription details for this project.
           $ref: '#/components/schemas/Subscription'
-        archivedAt:
+        editedAt:
           type: string
-          description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
+          description: Timestamp (UTC, ISO 8601) when this record was last edited.
+          examples:
+            - '2018-12-22T02:06:58.158Z'
+        publicAt:
+          type: string
+          description: Timestamp (UTC, ISO 8601) when this project was made public. Omitted if not public.
           examples:
             - '2018-12-22T02:06:58.158Z'
         start:
@@ -16147,26 +16152,21 @@ components:
           description: Target due date for this project, `yyyy-MM-dd`. Omitted if not set.
           examples:
             - '2024-05-25'
-        publicAt:
+        archivedAt:
           type: string
-          description: Timestamp (UTC, ISO 8601) when this project was made public. Omitted if not public.
+          description: Timestamp (UTC, ISO 8601) when this project was archived (peekaboo). Omitted if not archived.
           examples:
             - '2018-12-22T02:06:58.158Z'
-        editedAt:
-          type: string
-          description: Timestamp (UTC, ISO 8601) when this record was last edited.
-          examples:
-            - '2018-12-22T02:06:58.158Z'
-        followers:
-          type: array
-          description: Users who follow this project.
-          items:
-            $ref: '#/components/schemas/SimpleIdentity'
         attachments:
           type: array
           description: Attachments associated with this project.
           items:
             $ref: '#/components/schemas/Attachment'
+        followers:
+          type: array
+          description: Users who follow this project.
+          items:
+            $ref: '#/components/schemas/SimpleIdentity'
         approvalCategories:
           type: array
           description: Approval categories defined on this project. Use the `add-appv-cat`, `update-appv-cat`, and `remove-appv-cat` extensions to mutate entries. Null when only the implicit default category is in effect.
@@ -16177,14 +16177,14 @@ components:
           description: Custom-field definitions for this project, keyed by field name. Use the `add-field`, `update-field`, `remove-field`, `rename-field`, and `move-field` extensions to mutate entries.
           additionalProperties:
             $ref: '#/components/schemas/FieldDefinition'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     RateLimit:
       type: object
       properties:
@@ -16234,6 +16234,31 @@ components:
     Recurrence:
       type: object
       properties:
+        freq:
+          type: string
+          description: |-
+            Recurrence frequency. Besides it:
+
+            - `weekly` needs `byweekday`.
+            - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
+            - `yearly` needs `bymonth`, plus what `monthly` needs.
+
+            A property that doesn't apply to `freq` is ignored.
+
+            Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
+          enum:
+            - daily
+            - weekly
+            - monthly
+            - yearly
+          examples:
+            - weekly
+        interval:
+          type: integer
+          format: int32
+          description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
+          examples:
+            - 1
         byweekday:
           type: array
           description: |-
@@ -16276,31 +16301,6 @@ components:
           description: 'With `daily`: whether to repeat relative to the last completion date. Default: `false` when omitted or null. Ignored otherwise.'
           examples:
             - true
-        freq:
-          type: string
-          description: |-
-            Recurrence frequency. Besides it:
-
-            - `weekly` needs `byweekday`.
-            - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
-            - `yearly` needs `bymonth`, plus what `monthly` needs.
-
-            A property that doesn't apply to `freq` is ignored.
-
-            Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
-          enum:
-            - daily
-            - weekly
-            - monthly
-            - yearly
-          examples:
-            - weekly
-        interval:
-          type: integer
-          format: int32
-          description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
-          examples:
-            - 1
         until:
           type: string
           description: End date for the recurrence (UTC, ISO 8601). If not specified, the series never ends.
@@ -16314,6 +16314,31 @@ components:
           description: Identifier for the recurrence series this task belongs to. Tasks that share the same seriesId are part of the same recurring series.
           examples:
             - j47xvxul26
+        freq:
+          type: string
+          description: |-
+            Recurrence frequency. Besides it:
+
+            - `weekly` needs `byweekday`.
+            - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
+            - `yearly` needs `bymonth`, plus what `monthly` needs.
+
+            A property that doesn't apply to `freq` is ignored.
+
+            Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
+          enum:
+            - daily
+            - weekly
+            - monthly
+            - yearly
+          examples:
+            - weekly
+        interval:
+          type: integer
+          format: int32
+          description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
+          examples:
+            - 1
         byweekday:
           type: array
           description: |-
@@ -16356,31 +16381,6 @@ components:
           description: 'With `daily`: whether to repeat relative to the last completion date. Default: `false` when omitted or null. Ignored otherwise.'
           examples:
             - true
-        freq:
-          type: string
-          description: |-
-            Recurrence frequency. Besides it:
-
-            - `weekly` needs `byweekday`.
-            - `monthly` needs `bydayno`, or `byweekno` with `byweekday`.
-            - `yearly` needs `bymonth`, plus what `monthly` needs.
-
-            A property that doesn't apply to `freq` is ignored.
-
-            Examples: `{"freq": "daily"}` repeats every day; `{"freq": "weekly", "byweekday": [0, 3]}` every Monday and Thursday; `{"freq": "monthly", "interval": 2, "byweekno": 2, "byweekday": 1}` on the second Tuesday of every other month.
-          enum:
-            - daily
-            - weekly
-            - monthly
-            - yearly
-          examples:
-            - weekly
-        interval:
-          type: integer
-          format: int32
-          description: 'Interval between occurrences, a positive integer. For example, `2` with `weekly` means every 2 weeks. Default: `1` when omitted or null. `0` or a negative value is `400`.'
-          examples:
-            - 1
         until:
           type: string
           description: End date for the recurrence (UTC, ISO 8601). If not specified, the series never ends.
@@ -16421,16 +16421,16 @@ components:
             Neither may be negative — a lead counts back from the fire time, and nothing fires after it — nor exceed 10,000 days ahead of it, and there may be at most 30 of them.
           items:
             $ref: '#/components/schemas/ReminderLead'
-        nameHtml:
-          type: string
-          description: Name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Pay the <strong>bill</strong>
         nameText:
           type: string
           description: Name with Markdown removed.
           examples:
             - Pay the bill
+        nameHtml:
+          type: string
+          description: Name rendered as an HTML fragment converted from Markdown.
+          examples:
+            - Pay the <strong>bill</strong>
         name:
           type: string
           description: Text shown instead of the default message (Markdown supported). Omitted when the default is used, and so are `nameText` and `nameHtml`.
@@ -16459,14 +16459,14 @@ components:
           description: URL of the page this reminder is shown on.
           examples:
             - https://quire.io/w/my_project?reminder=iDsPd.QP_qM.hN.Trymukn8b
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     ReminderLead:
       type: object
       properties:
@@ -16682,14 +16682,14 @@ components:
           description: URL of this sublist on the Quire website.
           examples:
             - https://quire.io/w/my_project?sublist=Highlight101
-        nameHtml:
-          type: string
-          description: Name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Highlight 101
         nameText:
           type: string
           description: Name with Markdown removed.
+          examples:
+            - Highlight 101
+        nameHtml:
+          type: string
+          description: Name rendered as an HTML fragment converted from Markdown.
           examples:
             - Highlight 101
         name:
@@ -16775,14 +16775,14 @@ components:
         owner:
           description: 'Owner this sublist belongs to: a project, organization, folder, or smart folder.'
           $ref: '#/components/schemas/SublistOwner'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     SublistOwner:
       type: object
       properties:
@@ -16824,21 +16824,21 @@ components:
     Subscription:
       type: object
       properties:
-        due:
-          type: string
-          description: Subscription due/renewal timestamp in UTC (ISO 8601).
-          examples:
-            - '2038-02-22T02:06:58Z'
-        plan:
-          type: string
-          description: Plan name (e.g., Free, Professional, Premium, Enterprise).
-          examples:
-            - Professional
         expired:
           type: boolean
           description: Whether the subscription is expired. Available only when a due date is present.
           examples:
             - false
+        plan:
+          type: string
+          description: Plan name (e.g., Free, Professional, Premium, Enterprise).
+          examples:
+            - Professional
+        due:
+          type: string
+          description: Subscription due/renewal timestamp in UTC (ISO 8601).
+          examples:
+            - '2038-02-22T02:06:58Z'
     Tag:
       type: object
       properties:
@@ -16865,22 +16865,17 @@ components:
         project:
           description: The project this tag belongs to.
           $ref: '#/components/schemas/SimpleIdentity'
-        createdBy:
-          description: User who created this record.
-          $ref: '#/components/schemas/SimpleIdentity'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this record.
+          $ref: '#/components/schemas/SimpleIdentity'
     Task:
       type: object
       properties:
-        tags:
-          type: array
-          description: Tags applied to this task.
-          items:
-            $ref: '#/components/schemas/SimpleTaggingEntity'
         successors:
           type: array
           description: |-
@@ -16911,6 +16906,11 @@ components:
           description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
           items:
             $ref: '#/components/schemas/TaskRef'
+        tags:
+          type: array
+          description: Tags applied to this task.
+          items:
+            $ref: '#/components/schemas/SimpleTaggingEntity'
         oid:
           type: string
           description: Object identifier (OID), a UUID-like unique string.
@@ -16922,16 +16922,16 @@ components:
           description: Task id.
           examples:
             - 12
-        nameHtml:
-          type: string
-          description: Task name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Design new <b>logo</b>
         nameText:
           type: string
           description: Task name with Markdown removed.
           examples:
             - Design new logo
+        nameHtml:
+          type: string
+          description: Task name rendered as an HTML fragment converted from Markdown.
+          examples:
+            - Design new <b>logo</b>
         name:
           type: string
           description: Task name (Markdown supported).
@@ -16952,12 +16952,6 @@ components:
           description: Task description rendered as an HTML fragment converted from Markdown.
           examples:
             - This is a <i>cool</i> task.
-        etc:
-          type: integer
-          format: int32
-          description: The estimated time to complete the task, expressed in seconds. Omitted if no estimate has been specified.
-          examples:
-            - 500
         recurrence:
           description: Contains the recurrence details of this task. Omitted if the task does not repeat.
           $ref: '#/components/schemas/RecurrenceX'
@@ -16966,6 +16960,12 @@ components:
           description: The time log entries associated with this task. Omitted for a guest member, and for a non-member of a public project, when the project hides time logs from guests (its default).
           items:
             $ref: '#/components/schemas/Timelog'
+        etc:
+          type: integer
+          format: int32
+          description: The estimated time to complete the task, expressed in seconds. Omitted if no estimate has been specified.
+          examples:
+            - 500
         status:
           description: 'Task status as `{value, name, color}`, e.g. `{"value": 0, "name": "To-do", "color": "50"}`. A `value` of `100` or more means the task is completed.'
           $ref: '#/components/schemas/TaskStatus'
@@ -16982,9 +16982,6 @@ components:
         priority:
           description: 'Task priority as `{value, name}`, e.g. `{"value": 0, "name": "Medium"}`: `-1` Low, `0` Medium, `1` High, `2` Urgent.'
           $ref: '#/components/schemas/TaskPriority'
-        partner:
-          description: The external team to which this task belongs. Omitted if this task is not associated with any external team.
-          $ref: '#/components/schemas/SimpleTaggingEntity'
         assignors:
           type: array
           description: A list of users who assigned this task, each as `{oid, id, name}`. Each item in assignors corresponds by index to the matching item in assignees (e.g., the first assignee was assigned by the first assignor).
@@ -16993,6 +16990,9 @@ components:
         partnerBy:
           description: The user who assigned this task to the external team, as `{oid, id, name}`. If `null`, the task is not associated with any external team.
           $ref: '#/components/schemas/TaskUser'
+        partner:
+          description: The external team to which this task belongs. Omitted if this task is not associated with any external team.
+          $ref: '#/components/schemas/SimpleTaggingEntity'
         assignees:
           type: array
           description: Users assigned to this task, each as `{oid, id, name}`.
@@ -17040,6 +17040,11 @@ components:
           description: URL of this task on the Quire website.
           examples:
             - https://quire.io/w/my_project/123
+        favorites:
+          type: array
+          description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
+          items:
+            $ref: '#/components/schemas/TaskUser'
         followers:
           type: array
           description: The list of users who are following this task, each as `{oid, id, name}`.
@@ -17048,11 +17053,6 @@ components:
         mutes:
           type: array
           description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
-          items:
-            $ref: '#/components/schemas/TaskUser'
-        favorites:
-          type: array
-          description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
           items:
             $ref: '#/components/schemas/TaskUser'
         sourceRef:
@@ -17114,14 +17114,14 @@ components:
             - Formula: its computed value. Files, time logs, an approval, tags and an external team take the shapes of the task's own fields, users are user objects, and comments take the shape of a comment.
             - File: a list of attachments, each as in `attachments`.
             - Others (Text, Number, Money, Checkbox, Email, Hyperlink, …): the value as set.
-        createdBy:
-          description: User who created this task, as `{oid, id, name}`.
-          $ref: '#/components/schemas/TaskUser'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this task, as `{oid, id, name}`.
+          $ref: '#/components/schemas/TaskUser'
     TaskInfo:
       type: object
       properties:
@@ -17218,11 +17218,6 @@ components:
     TaskWithParentInfo:
       type: object
       properties:
-        tags:
-          type: array
-          description: Tags applied to this task.
-          items:
-            $ref: '#/components/schemas/SimpleTaggingEntity'
         successors:
           type: array
           description: |-
@@ -17253,6 +17248,11 @@ components:
           description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
           items:
             $ref: '#/components/schemas/TaskRef'
+        tags:
+          type: array
+          description: Tags applied to this task.
+          items:
+            $ref: '#/components/schemas/SimpleTaggingEntity'
         oid:
           type: string
           description: Object identifier (OID), a UUID-like unique string.
@@ -17264,16 +17264,16 @@ components:
           description: Task id.
           examples:
             - 12
-        nameHtml:
-          type: string
-          description: Task name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Design new <b>logo</b>
         nameText:
           type: string
           description: Task name with Markdown removed.
           examples:
             - Design new logo
+        nameHtml:
+          type: string
+          description: Task name rendered as an HTML fragment converted from Markdown.
+          examples:
+            - Design new <b>logo</b>
         name:
           type: string
           description: Task name (Markdown supported).
@@ -17294,12 +17294,6 @@ components:
           description: Task description rendered as an HTML fragment converted from Markdown.
           examples:
             - This is a <i>cool</i> task.
-        etc:
-          type: integer
-          format: int32
-          description: The estimated time to complete the task, expressed in seconds. Omitted if no estimate has been specified.
-          examples:
-            - 500
         recurrence:
           description: Contains the recurrence details of this task. Omitted if the task does not repeat.
           $ref: '#/components/schemas/RecurrenceX'
@@ -17308,6 +17302,12 @@ components:
           description: The time log entries associated with this task. Omitted for a guest member, and for a non-member of a public project, when the project hides time logs from guests (its default).
           items:
             $ref: '#/components/schemas/Timelog'
+        etc:
+          type: integer
+          format: int32
+          description: The estimated time to complete the task, expressed in seconds. Omitted if no estimate has been specified.
+          examples:
+            - 500
         status:
           description: 'Task status as `{value, name, color}`, e.g. `{"value": 0, "name": "To-do", "color": "50"}`. A `value` of `100` or more means the task is completed.'
           $ref: '#/components/schemas/TaskStatus'
@@ -17324,9 +17324,6 @@ components:
         priority:
           description: 'Task priority as `{value, name}`, e.g. `{"value": 0, "name": "Medium"}`: `-1` Low, `0` Medium, `1` High, `2` Urgent.'
           $ref: '#/components/schemas/TaskPriority'
-        partner:
-          description: The external team to which this task belongs. Omitted if this task is not associated with any external team.
-          $ref: '#/components/schemas/SimpleTaggingEntity'
         assignors:
           type: array
           description: A list of users who assigned this task, each as `{oid, id, name}`. Each item in assignors corresponds by index to the matching item in assignees (e.g., the first assignee was assigned by the first assignor).
@@ -17335,6 +17332,9 @@ components:
         partnerBy:
           description: The user who assigned this task to the external team, as `{oid, id, name}`. If `null`, the task is not associated with any external team.
           $ref: '#/components/schemas/TaskUser'
+        partner:
+          description: The external team to which this task belongs. Omitted if this task is not associated with any external team.
+          $ref: '#/components/schemas/SimpleTaggingEntity'
         assignees:
           type: array
           description: Users assigned to this task, each as `{oid, id, name}`.
@@ -17382,6 +17382,11 @@ components:
           description: URL of this task on the Quire website.
           examples:
             - https://quire.io/w/my_project/123
+        favorites:
+          type: array
+          description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
+          items:
+            $ref: '#/components/schemas/TaskUser'
         followers:
           type: array
           description: The list of users who are following this task, each as `{oid, id, name}`.
@@ -17390,11 +17395,6 @@ components:
         mutes:
           type: array
           description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
-          items:
-            $ref: '#/components/schemas/TaskUser'
-        favorites:
-          type: array
-          description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
           items:
             $ref: '#/components/schemas/TaskUser'
         sourceRef:
@@ -17464,22 +17464,17 @@ components:
             - Formula: its computed value. Files, time logs, an approval, tags and an external team take the shapes of the task's own fields, users are user objects, and comments take the shape of a comment.
             - File: a list of attachments, each as in `attachments`.
             - Others (Text, Number, Money, Checkbox, Email, Hyperlink, …): the value as set.
-        createdBy:
-          description: User who created this task, as `{oid, id, name}`.
-          $ref: '#/components/schemas/TaskUser'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this task, as `{oid, id, name}`.
+          $ref: '#/components/schemas/TaskUser'
     TaskWithProjectParentInfo:
       type: object
       properties:
-        tags:
-          type: array
-          description: Tags applied to this task.
-          items:
-            $ref: '#/components/schemas/SimpleTaggingEntity'
         successors:
           type: array
           description: |-
@@ -17510,6 +17505,11 @@ components:
           description: Predecessors as `{oid, id}` pairs — same shape as `?return=compact`. Recommended over `predecessors` for callers using ID-based access.
           items:
             $ref: '#/components/schemas/TaskRef'
+        tags:
+          type: array
+          description: Tags applied to this task.
+          items:
+            $ref: '#/components/schemas/SimpleTaggingEntity'
         oid:
           type: string
           description: Object identifier (OID), a UUID-like unique string.
@@ -17521,16 +17521,16 @@ components:
           description: Task id.
           examples:
             - 12
-        nameHtml:
-          type: string
-          description: Task name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - Design new <b>logo</b>
         nameText:
           type: string
           description: Task name with Markdown removed.
           examples:
             - Design new logo
+        nameHtml:
+          type: string
+          description: Task name rendered as an HTML fragment converted from Markdown.
+          examples:
+            - Design new <b>logo</b>
         name:
           type: string
           description: Task name (Markdown supported).
@@ -17551,12 +17551,6 @@ components:
           description: Task description rendered as an HTML fragment converted from Markdown.
           examples:
             - This is a <i>cool</i> task.
-        etc:
-          type: integer
-          format: int32
-          description: The estimated time to complete the task, expressed in seconds. Omitted if no estimate has been specified.
-          examples:
-            - 500
         recurrence:
           description: Contains the recurrence details of this task. Omitted if the task does not repeat.
           $ref: '#/components/schemas/RecurrenceX'
@@ -17565,6 +17559,12 @@ components:
           description: The time log entries associated with this task. Omitted for a guest member, and for a non-member of a public project, when the project hides time logs from guests (its default).
           items:
             $ref: '#/components/schemas/Timelog'
+        etc:
+          type: integer
+          format: int32
+          description: The estimated time to complete the task, expressed in seconds. Omitted if no estimate has been specified.
+          examples:
+            - 500
         status:
           description: 'Task status as `{value, name, color}`, e.g. `{"value": 0, "name": "To-do", "color": "50"}`. A `value` of `100` or more means the task is completed.'
           $ref: '#/components/schemas/TaskStatus'
@@ -17581,9 +17581,6 @@ components:
         priority:
           description: 'Task priority as `{value, name}`, e.g. `{"value": 0, "name": "Medium"}`: `-1` Low, `0` Medium, `1` High, `2` Urgent.'
           $ref: '#/components/schemas/TaskPriority'
-        partner:
-          description: The external team to which this task belongs. Omitted if this task is not associated with any external team.
-          $ref: '#/components/schemas/SimpleTaggingEntity'
         assignors:
           type: array
           description: A list of users who assigned this task, each as `{oid, id, name}`. Each item in assignors corresponds by index to the matching item in assignees (e.g., the first assignee was assigned by the first assignor).
@@ -17592,6 +17589,9 @@ components:
         partnerBy:
           description: The user who assigned this task to the external team, as `{oid, id, name}`. If `null`, the task is not associated with any external team.
           $ref: '#/components/schemas/TaskUser'
+        partner:
+          description: The external team to which this task belongs. Omitted if this task is not associated with any external team.
+          $ref: '#/components/schemas/SimpleTaggingEntity'
         assignees:
           type: array
           description: Users assigned to this task, each as `{oid, id, name}`.
@@ -17639,6 +17639,11 @@ components:
           description: URL of this task on the Quire website.
           examples:
             - https://quire.io/w/my_project/123
+        favorites:
+          type: array
+          description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
+          items:
+            $ref: '#/components/schemas/TaskUser'
         followers:
           type: array
           description: The list of users who are following this task, each as `{oid, id, name}`.
@@ -17647,11 +17652,6 @@ components:
         mutes:
           type: array
           description: The list of users who have muted this task and will not receive notifications about it, even if they are assigned. Each as `{oid, id, name}`.
-          items:
-            $ref: '#/components/schemas/TaskUser'
-        favorites:
-          type: array
-          description: The list of users who have marked this task as a favorite, each as `{oid, id, name}`.
           items:
             $ref: '#/components/schemas/TaskUser'
         sourceRef:
@@ -17724,14 +17724,14 @@ components:
             - Formula: its computed value. Files, time logs, an approval, tags and an external team take the shapes of the task's own fields, users are user objects, and comments take the shape of a comment.
             - File: a list of attachments, each as in `attachments`.
             - Others (Text, Number, Money, Checkbox, Email, Hyperlink, …): the value as set.
-        createdBy:
-          description: User who created this task, as `{oid, id, name}`.
-          $ref: '#/components/schemas/TaskUser'
         createdAt:
           type: string
           description: Creation timestamp in UTC (ISO 8601).
           examples:
             - '2018-12-22T02:06:58.158Z'
+        createdBy:
+          description: User who created this task, as `{oid, id, name}`.
+          $ref: '#/components/schemas/TaskUser'
     Timelog:
       type: object
       properties:
@@ -17789,13 +17789,13 @@ components:
     UpdateChatBody:
       type: object
       properties:
-        addFollowers:
+        followers:
           type: array
           description: |-
-            (Optional) Followers (OID, ID, or email) to add.
+            (Optional) Followers (OID, ID, or email) to replace the current followers.
 
             - `"me"` — the current user.
-            - `"app"` — the application follows.
+            - `"app"` — the application follows (receives notifications).
 
             App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -17804,13 +17804,13 @@ components:
             type: string
           examples:
             - '["me"]'
-        followers:
+        addFollowers:
           type: array
           description: |-
-            (Optional) Followers (OID, ID, or email) to replace the current followers.
+            (Optional) Followers (OID, ID, or email) to add.
 
             - `"me"` — the current user.
-            - `"app"` — the application follows (receives notifications).
+            - `"app"` — the application follows.
 
             App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -17922,16 +17922,16 @@ components:
           description: (Optional) New comment content (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
           examples:
             - Adjust style
-        asUser:
-          type: boolean
-          description: '(Optional) If true, the app, not the authorizing user, is recorded as the one who made this change: `editedBy` when `description` is changed, and `pinBy` when the comment is pinned. Default: false.'
-          examples:
-            - true
         pinned:
           type: boolean
           description: (Optional) Whether the comment is pinned.
           examples:
             - false
+        asUser:
+          type: boolean
+          description: '(Optional) If true, the app, not the authorizing user, is recorded as the one who made this change: `editedBy` when `description` is changed, and `pinBy` when the comment is pinned. Default: false.'
+          examples:
+            - true
     UpdateDashboardBody:
       type: object
       properties:
@@ -18018,6 +18018,21 @@ components:
     UpdateDocBody:
       type: object
       properties:
+        followers:
+          type: array
+          description: |-
+            (Optional) Followers (OID, ID, or email) to replace the current followers. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents.
+
+            - `"me"` — the current user.
+            - `"app"` — the application follows (receives notifications).
+
+            App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - '["me"]'
         addFollowers:
           type: array
           description: |-
@@ -18027,21 +18042,6 @@ components:
 
             - `"me"` — the current user.
             - `"app"` — the application follows.
-
-            App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - '["me"]'
-        followers:
-          type: array
-          description: |-
-            (Optional) Followers (OID, ID, or email) to replace the current followers. Applies only when the owner is a project; rejected (400) for organization, folder, or smart-folder documents.
-
-            - `"me"` — the current user.
-            - `"app"` — the application follows (receives notifications).
 
             App follower syntax: `app|team`, `app|team|channel`, or `app|/path`.
 
@@ -18165,65 +18165,6 @@ components:
           description: (Optional) Hide this field and its values from guests and from the visitors of a public project or of a share link. A choice only without `viewMembers`; with it, the field is always hidden from them, so `false` is rejected with `400`.
           examples:
             - false
-        lookup:
-          type: object
-          description: (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map.
-          additionalProperties:
-            $ref: '#/components/schemas/Number'
-        options:
-          type: array
-          description: '(Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`).'
-          items:
-            $ref: '#/components/schemas/UpdateFieldOption'
-        locked:
-          type: boolean
-          description: '(Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
-          examples:
-            - false
-        clearOnDup:
-          type: boolean
-          description: (Optional) Clear this field when duplicating a task.
-          examples:
-            - false
-        editMembers:
-          type: array
-          description: (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
-          items:
-            type: string
-          examples:
-            - '["me"]'
-        withTime:
-          type: boolean
-          description: (Optional, `date` only) Include time-of-day in addition to the date.
-          examples:
-            - false
-        viewMembers:
-          type: array
-          description: (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows.
-          items:
-            type: string
-          examples:
-            - '["me", "john"]'
-        hidden:
-          type: boolean
-          description: (Optional) Hide this field from the task detail panel.
-          examples:
-            - false
-        multiple:
-          type: boolean
-          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
-          examples:
-            - true
-        lookupType:
-          type: string
-          description: (Optional, `lookup` only) Source type for lookup keys.
-          enum:
-            - User
-            - Task
-            - Project
-            - Organization
-          examples:
-            - User
         ndecimal:
           type: integer
           format: int32
@@ -18267,11 +18208,70 @@ components:
             - checkbox
           examples:
             - number
+        lookupType:
+          type: string
+          description: (Optional, `lookup` only) Source type for lookup keys.
+          enum:
+            - User
+            - Task
+            - Project
+            - Organization
+          examples:
+            - User
         conditionFormat:
           type: array
           description: (Optional) Replacement conditional-format rules. It replaces the entire list; `[]` removes every rule.
           items:
             $ref: '#/components/schemas/FieldConditionFormat'
+        options:
+          type: array
+          description: '(Optional, `select` only) Replacement option list, each an object with `name`, an optional `color`, and an optional `from`. It replaces the entire set; `[]` removes every option. To rename an option, give its current name in `from`, e.g. `{"name": "Critical", "from": "High"}`; tasks set to it get the new name. Without `from`, nothing is treated as a rename: a current option that no entry names, in `name` or `from`, is removed, and tasks set to it lose that value. An entry without `color` keeps the current color of the option it matches (by `from`, else by `name`).'
+          items:
+            $ref: '#/components/schemas/UpdateFieldOption'
+        lookup:
+          type: object
+          description: (Optional, `lookup` only) Map from lookup key to numeric value. Keys are OIDs of the configured `lookupType` entity. Replaces the entire map.
+          additionalProperties:
+            $ref: '#/components/schemas/Number'
+        withTime:
+          type: boolean
+          description: (Optional, `date` only) Include time-of-day in addition to the date.
+          examples:
+            - false
+        viewMembers:
+          type: array
+          description: (Optional) Users who can view this field's values; an admin not named sees the definition, not the values. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user, and must be a member of the field's owner, an external team's member included. Pass `[]` for the admins only, or null for everyone `private` allows.
+          items:
+            type: string
+          examples:
+            - '["me", "john"]'
+        clearOnDup:
+          type: boolean
+          description: (Optional) Clear this field when duplicating a task.
+          examples:
+            - false
+        editMembers:
+          type: array
+          description: (Optional) Users who can edit the values, in the same form as `viewMembers`; an admin not named can't. Editing also requires viewing the field. Pass `[]` for the admins only, or null for anyone who can edit the task. `locked` stops editing in Quire regardless of this list; the API ignores the lock, so this list still applies to API writes.
+          items:
+            type: string
+          examples:
+            - '["me"]'
+        multiple:
+          type: boolean
+          description: (Optional) Allow multiple values. Applies to `select`, `user`, `task`, and `file` (always true for `file`).
+          examples:
+            - true
+        hidden:
+          type: boolean
+          description: (Optional) Hide this field from the task detail panel.
+          examples:
+            - false
+        locked:
+          type: boolean
+          description: '(Optional) Lock the values: no one can edit them in Quire, admins included, while the API still can, e.g., to push values from another system.'
+          examples:
+            - false
         type:
           type: string
           description: (Optional) Field type. Immutable on update — if supplied, must match the existing field's type. Usually omitted; include only to verify the stored type. A project's field is one of `text`, `number`, `money`, `date`, `duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, `email`, `formula` and `file`; an insight's field is `formula` or `lookup`. A key for another type, such as `options` on a `number` field, returns `400`.
@@ -18403,6 +18403,17 @@ components:
           description: (Optional) New description for this organization (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. Needs an admin of the organization.
           examples:
             - '**Great** organization to start with.'
+        followers:
+          type: array
+          description: |-
+            (Optional) Followers to replace the current followers of this organization (OID, ID, or email).
+            This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
+
+            Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
+
+            Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access.
+          items:
+            type: string
         addFollowers:
           type: array
           description: |-
@@ -18416,17 +18427,6 @@ components:
             - `app|/path` → appended to the hook URL when invoking the registered hook.
               Example: hook `https://super.app/hooks/standard` + follower `app|/soc1/33456/a7`
               → `https://super.app/hooks/standard/soc1/33456/a7`
-
-            Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access.
-          items:
-            type: string
-        followers:
-          type: array
-          description: |-
-            (Optional) Followers to replace the current followers of this organization (OID, ID, or email).
-            This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
-
-            Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
 
             Needs edit access to the organization, even for only `"me"`: unlike a project, an organization can't be followed with read access.
           items:
@@ -18458,6 +18458,25 @@ components:
           description: (Optional) New description for this project (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead.
           examples:
             - '**Great** project to start with.'
+        start:
+          type: string
+          description: '(Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
+          examples:
+            - '2024-01-02'
+        followers:
+          type: array
+          description: |-
+            (Optional) Followers to replace the current followers of this project (OID, ID, or email).
+            This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
+
+            Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`.
+          items:
+            type: string
+          examples:
+            - - tzufRLqCnud74dARyDSvjWDl
+              - app
         archived:
           type: boolean
           description: (Optional) Archive toggle. Specify true to archive this project; specify false to unarchive.
@@ -18482,30 +18501,6 @@ components:
             type: string
           examples:
             - - sfsvLbDVPvi1QMf2GkDn7VSy
-        start:
-          type: string
-          description: '(Optional) Target start date for this project: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
-          examples:
-            - '2024-01-02'
-        due:
-          type: string
-          description: '(Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
-          examples:
-            - '2024-05-25'
-        followers:
-          type: array
-          description: |-
-            (Optional) Followers to replace the current followers of this project (OID, ID, or email).
-            This replaces all existing followers. To modify incrementally, use `addFollowers` or `removeFollowers`.
-
-            Accepts the same special values as `addFollowers`: `"me"` (the current user) and `"app"` / `"app|team"` / `"app|team|channel"` / `"app|/path"` (the application).
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`.
-          items:
-            type: string
-          examples:
-            - - tzufRLqCnud74dARyDSvjWDl
-              - app
         removeFollowers:
           type: array
           description: |-
@@ -18517,6 +18512,11 @@ components:
             type: string
           examples:
             - - aBuz4MwfZ5CasOae6stnFa2f
+        due:
+          type: string
+          description: '(Optional) Target due date for this project: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. `null` clears it. Needs a project admin.'
+          examples:
+            - '2024-05-25'
         name:
           type: string
           description: (Optional) New display name for this project (Markdown supported).
@@ -18579,16 +18579,6 @@ components:
     UpdateSublistBody:
       type: object
       properties:
-        start:
-          type: string
-          description: '(Optional) Target start date for this record: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`.'
-          examples:
-            - '2024-01-02'
-        due:
-          type: string
-          description: '(Optional) Target due date for this record: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`.'
-          examples:
-            - '2024-05-25'
         changes:
           type: array
           description: |-
@@ -18609,6 +18599,16 @@ components:
             $ref: '#/components/schemas/Change'
           examples:
             - '[{"task": "2MmYOpJH_ZLeehIjjytH1Rwr"}, {"task": "q8Rn1zX5bKcT0wGvJmLd3PaE", "exclude": true}]'
+        start:
+          type: string
+          description: '(Optional) Target start date for this record: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`.'
+          examples:
+            - '2024-01-02'
+        due:
+          type: string
+          description: '(Optional) Target due date for this record: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`.'
+          examples:
+            - '2024-05-25'
         private:
           type: boolean
           description: (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`.
@@ -18714,176 +18714,6 @@ components:
     UpdateTaskBody:
       type: object
       properties:
-        description:
-          type: string
-          description: (Optional) New task description. An embedded `data:` image is rejected — upload the image as an attachment instead.
-          examples:
-            - This is a **cool** task.
-        tags:
-          type: array
-          description: |-
-            (Optional) Tags to replace the current tags on this task (OID or name).
-            This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`.
-            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
-          items:
-            type: string
-          examples:
-            - - ITaVbkhh3iVcEcV3vuSLeE2k
-        partner:
-          type: string
-          description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
-          examples:
-            - UI design team
-        addFollowers:
-          type: array
-          description: |-
-            (Optional) Followers to add (OID, ID, or email).
-            Special values:
-            - "me": the current user
-            - "inherit": include followers of the parent task
-            - "app": the application follows (receives notifications)
-
-            App follower syntax:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - - sfsvLbDVPvi1QMf2GkDn7VSy
-        start:
-          type: string
-          description: |-
-            (Optional) Start date/time in UTC.
-
-            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-            Notes:
-            - Seconds are not supported.
-            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-          examples:
-            - '2026-05-01'
-        due:
-          type: string
-          description: |-
-            (Optional) Due date/time in UTC.
-
-            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
-            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
-
-            Notes:
-            - Seconds are not supported.
-            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
-            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
-            - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
-          examples:
-            - 2026-05-10T17:00Z
-        followers:
-          type: array
-          description: |-
-            (Optional) Followers to replace the current followers (OID, ID, or email).
-
-            Special values:
-            - `"me"`: the current user
-            - `"inherit"`: include followers of the parent task
-            - `"app"`: the application follows (receives notifications)
-
-            App follower syntax:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - - tzufRLqCnud74dARyDSvjWDl
-              - app
-        removeFollowers:
-          type: array
-          description: |-
-            (Optional) Followers to remove (OID, ID, or email).
-
-            Special values:
-            - `"me"`: the current user
-            - `"inherit"`: remove followers that were inherited from the parent task
-            - `"app"`: the application
-
-            App follower syntax:
-            - `app|team` or `app|team|channel`
-            - `app|/path` → appended to the hook URL.
-
-            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
-          items:
-            type: string
-          examples:
-            - - aBuz4MwfZ5CasOae6stnFa2f
-        addTags:
-          type: array
-          description: |-
-            (Optional) Tags to add to this task (OID or name).
-            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
-          items:
-            type: string
-          examples:
-            - - X6nmx9XjEO2wKbqeB1pRT43C
-        removeTags:
-          type: array
-          description: |-
-            (Optional) Tags to remove from this task (OID or name).
-            Tag names are case-insensitive. An unknown tag is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - - mPAQrYU1qt8wAYAInKRlTnvl
-        addAssignees:
-          type: array
-          description: |-
-            (Optional) Assignees to add (OID, ID, or email).
-            Special values:
-            - "me": the current user
-            - "inherit": include all assignees of the parent task
-
-            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - - 6QMKkEPBVWETLWrXqws94ALU
-        removeAssignees:
-          type: array
-          description: |-
-            (Optional) Assignees to remove (OID, ID, or email).
-
-            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
-          items:
-            type: string
-          examples:
-            - - Job4NSW9xK6Owcke8iKj7zyH
-        addSuccessors:
-          type: array
-          description: |-
-            (Optional) Successors to add (task OID or ID).
-
-            IDs can be specified as `#id` or `id`. Integer IDs are also accepted.
-          items:
-            type: string
-          examples:
-            - '["#13"]'
-        assignees:
-          type: array
-          description: |-
-            (Optional) Assignees to replace the current assignees (OID, ID, or email).
-            This replaces all existing assignees. To modify incrementally, use `addAssignees` or `removeAssignees`.
-
-            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
-
-            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
-          items:
-            type: string
-          examples:
-            - - 6QMKkEPBVWETLWrXqws94ALU
         recurrence:
           description: |-
             (Optional) Makes the task repeat, replacing its current recurrence, if any. `null` stops it repeating.
@@ -18901,25 +18731,6 @@ components:
 
             A recurring task always has a `due`. If the task has none and `due` is omitted, it is derived from the recurrence: the nearest occurrence since today. The request is rejected if the derived due precedes `start`; specify `due` explicitly in that case.
           $ref: '#/components/schemas/Recurrence'
-        peekaboo:
-          description: |-
-            (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
-
-            - `true`: Hide indefinitely (task and subtasks).
-            - positive integer up to 10000: Number of days to hide.
-            - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
-            - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
-            - `false`: Undo previous peekaboo.
-
-            If the task is already hidden, any value but `false` changes when it shows again (`true`: never), along with the subtasks hidden with it. A subtask can't show again before its hidden parent: an earlier time, or any time if the parent is hidden indefinitely, is rejected with `400`.
-
-            When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
-          examples:
-            - true
-          oneOf:
-            - type: boolean
-            - type: integer
-            - type: string
         section:
           type: boolean
           description: (Optional) `true` makes this task a section; `false` makes it a normal task. If both `section` and `milestone` are sent, only `section` is applied.
@@ -18928,13 +18739,6 @@ components:
         milestone:
           type: boolean
           description: (Optional) `true` makes this task a milestone; `false` makes it a normal task. Ignored if `section` is sent too.
-          examples:
-            - true
-        asUser:
-          type: boolean
-          description: |-
-            (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
-            Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
           examples:
             - true
         successors:
@@ -18966,6 +18770,111 @@ components:
             A field you can't view or edit (the definition's `viewMembers` and `editMembers`) is rejected with `400`; `locked` stops editing in Quire only, not through the API.
 
             Example body fragment: `{"Priority": 3, "Owners": ["alice", "bob@example.com"], "Depends": ["#42"]}`.
+        addTags:
+          type: array
+          description: |-
+            (Optional) Tags to add to this task (OID or name).
+            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
+          items:
+            type: string
+          examples:
+            - - X6nmx9XjEO2wKbqeB1pRT43C
+        removeTags:
+          type: array
+          description: |-
+            (Optional) Tags to remove from this task (OID or name).
+            Tag names are case-insensitive. An unknown tag is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - - mPAQrYU1qt8wAYAInKRlTnvl
+        addAssignees:
+          type: array
+          description: |-
+            (Optional) Assignees to add (OID, ID, or email).
+            Special values:
+            - "me": the current user
+            - "inherit": include all assignees of the parent task
+
+            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - - 6QMKkEPBVWETLWrXqws94ALU
+        description:
+          type: string
+          description: (Optional) New task description. An embedded `data:` image is rejected — upload the image as an attachment instead.
+          examples:
+            - This is a **cool** task.
+        removeAssignees:
+          type: array
+          description: |-
+            (Optional) Assignees to remove (OID, ID, or email).
+
+            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+          items:
+            type: string
+          examples:
+            - - Job4NSW9xK6Owcke8iKj7zyH
+        asUser:
+          type: boolean
+          description: |-
+            (Optional) If true, marks this update as performed by the app. Read `asUser` as *app-as-user*: the app itself is the user, not the authorizing user.
+            Default: false (updated by the authorizing user). In `bulk-update`, each item has its own.
+          examples:
+            - true
+        addSuccessors:
+          type: array
+          description: |-
+            (Optional) Successors to add (task OID or ID).
+
+            IDs can be specified as `#id` or `id`. Integer IDs are also accepted.
+          items:
+            type: string
+          examples:
+            - '["#13"]'
+        assignees:
+          type: array
+          description: |-
+            (Optional) Assignees to replace the current assignees (OID, ID, or email).
+            This replaces all existing assignees. To modify incrementally, use `addAssignees` or `removeAssignees`.
+
+            Accepts the same special values as `addAssignees`: `"me"` (the current user) and `"inherit"` (all assignees of the parent task).
+
+            Only project members (external-team members included) can be assigned; anyone else is silently left out. An unknown user is rejected with `400`.
+          items:
+            type: string
+          examples:
+            - - 6QMKkEPBVWETLWrXqws94ALU
+        peekaboo:
+          description: |-
+            (Optional) Peekaboo setting. Accepts a boolean, a positive integer, or a date/time string:
+
+            - `true`: Hide indefinitely (task and subtasks).
+            - positive integer up to 10000: Number of days to hide.
+            - larger integer: When to show it again, in milliseconds since the epoch (not seconds).
+            - date/time string: When to show it again, in UTC, as `yyyy-MM-dd'T'HH:mmZ` (e.g., `2026-11-04T09:30Z`); date only (`yyyy-MM-dd`) means 6 AM that day in the user's time zone.
+            - `false`: Undo previous peekaboo.
+
+            If the task is already hidden, any value but `false` changes when it shows again (`true`: never), along with the subtasks hidden with it. A subtask can't show again before its hidden parent: an earlier time, or any time if the parent is hidden indefinitely, is rejected with `400`.
+
+            When to show it again must be in the future, otherwise `400`. It shows again within the hour after that time.
+          examples:
+            - true
+          oneOf:
+            - type: boolean
+            - type: integer
+            - type: string
+        tags:
+          type: array
+          description: |-
+            (Optional) Tags to replace the current tags on this task (OID or name).
+            This replaces all existing tags. To modify incrementally, use `addTags` or `removeTags`.
+            Tag names are case-insensitive. Each must be an existing tag of the project, or a global tag of its organization; an unknown tag is rejected with `400`, not created.
+          items:
+            type: string
+          examples:
+            - - ITaVbkhh3iVcEcV3vuSLeE2k
         removeSuccessors:
           type: array
           description: |-
@@ -18976,6 +18885,97 @@ components:
             type: string
           examples:
             - '["#13"]'
+        start:
+          type: string
+          description: |-
+            (Optional) Start date/time in UTC.
+
+            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+            Notes:
+            - Seconds are not supported.
+            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+          examples:
+            - '2026-05-01'
+        followers:
+          type: array
+          description: |-
+            (Optional) Followers to replace the current followers (OID, ID, or email).
+
+            Special values:
+            - `"me"`: the current user
+            - `"inherit"`: include followers of the parent task
+            - `"app"`: the application follows (receives notifications)
+
+            App follower syntax:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - - tzufRLqCnud74dARyDSvjWDl
+              - app
+        partner:
+          type: string
+          description: '(Optional) The external team to share this task with: the name or OID of one of the project''s external teams (`GET /partner/list/id/{projectId}` lists them). The team''s members then get access to the task and its subtasks. Setting it takes the right to assign tasks (`403` otherwise). A name or OID that matches no team, or a value that isn''t a string, is rejected with `400`. The API can''t remove it: `null` is rejected too.'
+          examples:
+            - UI design team
+        addFollowers:
+          type: array
+          description: |-
+            (Optional) Followers to add (OID, ID, or email).
+            Special values:
+            - "me": the current user
+            - "inherit": include followers of the parent task
+            - "app": the application follows (receives notifications)
+
+            App follower syntax:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL (e.g., `.../standard/soc1/33456/a7`).
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - - sfsvLbDVPvi1QMf2GkDn7VSy
+        removeFollowers:
+          type: array
+          description: |-
+            (Optional) Followers to remove (OID, ID, or email).
+
+            Special values:
+            - `"me"`: the current user
+            - `"inherit"`: remove followers that were inherited from the parent task
+            - `"app"`: the application
+
+            App follower syntax:
+            - `app|team` or `app|team|channel`
+            - `app|/path` → appended to the hook URL.
+
+            With read access only, `addFollowers` and `removeFollowers` may name only yourself: `"me"`, or `"app"` to add the app on your behalf. Adding or removing anyone else returns `403`, even along with yourself. `followers` replaces every follower, so it needs edit access even as `["me"]`. An update that only follows or unfollows doesn't change `editedAt`.
+          items:
+            type: string
+          examples:
+            - - aBuz4MwfZ5CasOae6stnFa2f
+        due:
+          type: string
+          description: |-
+            (Optional) Due date/time in UTC.
+
+            - With time: `yyyy-MM-dd'T'HH:mmZ` (e.g., `2020-10-30T09:30Z`).
+            - Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).
+
+            Notes:
+            - Seconds are not supported.
+            - `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).
+            - To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds).
+            - `null` clears it. It is rejected if the task is recurring, since a recurring task always has a due; pass `recurrence`: `null` in the same request to stop repeating and clear the due together.
+          examples:
+            - 2026-05-10T17:00Z
         name:
           type: string
           description: (Optional) New task name.
@@ -19028,11 +19028,6 @@ components:
           description: (Optional) New end timestamp (ISO 8601, UTC). Must be on or after the (new or existing) start. Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve.
           examples:
             - '2026-04-26T10:45:00Z'
-        start:
-          type: string
-          description: (Optional) New start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve.
-          examples:
-            - '2026-04-26T09:15:00Z'
         user:
           type: string
           description: (Optional) New user the log is credited to (OID, ID, or email). Omit or set `null` to preserve. Send empty string to reset to the authenticated caller.
@@ -19048,6 +19043,11 @@ components:
           description: (Optional) New note. Omit or set `null` to preserve. Send empty string to clear.
           examples:
             - Updated note
+        start:
+          type: string
+          description: (Optional) New start timestamp (ISO 8601, UTC). Sub-second precision is truncated to whole seconds. Omit or set `null` to preserve.
+          examples:
+            - '2026-04-26T09:15:00Z'
     User:
       type: object
       properties:
@@ -19068,14 +19068,14 @@ components:
           description: URL of this user on the Quire website.
           examples:
             - https://quire.io/u/john
-        nameHtml:
-          type: string
-          description: User name rendered as an HTML fragment converted from Markdown.
-          examples:
-            - John
         nameText:
           type: string
           description: User name with Markdown removed.
+          examples:
+            - John
+        nameHtml:
+          type: string
+          description: User name rendered as an HTML fragment converted from Markdown.
           examples:
             - John
         name:
