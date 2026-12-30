@@ -15,6 +15,7 @@ const esbuild = require('esbuild');
 const App = require('./app.js');
 const useSearch = require('./search.js');
 const marksOf = require('./marks.js');
+const licenses = require('./licenses.js');
 const options = require('./redoc.config.js');
 
 const METHODS = ['post', 'get', 'put', 'delete'];
@@ -207,9 +208,13 @@ module.exports = async function buildPage(spec, guidesDir, outDir) {
     out('state.json', state);
     out('old-links.json', JSON.stringify(oldLinks));
     for (const f of ['header.css', 'header.js', 'page.css', 'page.js']) out(f, fs.readFileSync(at(f)));
-    for (const f of fs.readdirSync(at('assets'))) out(f, fs.readFileSync(at('assets', f)));
-    for (const { path: file, contents } of bundle('client.js', { minify: true, legalComments: 'linked', outfile: 'redoc.js' }))
-        out(path.basename(file), Buffer.from(contents).toString().replace(LOGO, 'data:,'));
+    out('inter-latin.woff2', fs.readFileSync(at('assets/inter-latin.woff2')));
+    const { outputFiles, metafile } = bundle('client.js', { minify: true, legalComments: 'external',
+        metafile: true, footer: { js: '/*! The licences of the packages in this file are in licenses.txt */' } });
+    const text = ending => outputFiles.find(f => f.path.endsWith(ending)).text;
+    out('redoc.js', text('.js').replace(LOGO, 'data:,'));
+    out('licenses.txt', licenses(metafile, text('.LEGAL.txt'), fs.readFileSync(at('assets/inter-latin.OFL.txt'), 'utf8')));
+    fs.rmSync(path.join(outDir, 'redoc.js.LEGAL.txt'), { force: true }); // licenses.txt has all of it
     out('index.html', fs.readFileSync(at('page.html'), 'utf8').replace(/{{([\w.-]+)}}/g, (_, name) => {
         if (!(name in parts)) throw new Error(`page.html: there is no ${name}`);
         return parts[name];
@@ -232,18 +237,18 @@ function withMarks(html) {
     return marked + html.slice(done);
 }
 
-// The files of a bundle for the browser, which has the same libraries as this build
+// Makes a bundle for the browser, which has the same libraries as this build
 function bundle(entry, settings) {
     return esbuild.buildSync({
         entryPoints: [at(entry)], outfile: 'out.js', bundle: true, write: false, logLevel: 'error',
         define: { 'process.env.NODE_ENV': '"production"', 'process.env': '{}', global: 'window' }, ...settings,
-    }).outputFiles;
+    });
 }
 
 // The HTML as the libraries of the browser render it. Redoc has another build for the browser than for
 // Node.js, and React only takes over the page if both give the same
 function renderLikeBrowser(state) {
-    const [{ text }] = bundle('check.js', { format: 'cjs', legalComments: 'none' });
+    const { outputFiles: [{ text }] } = bundle('check.js', { format: 'cjs', legalComments: 'none' });
     const module = { exports: {} };
     const window = { setTimeout, clearTimeout, URL, URLSearchParams, TextEncoder, TextDecoder, console, navigator: {} };
     vm.runInNewContext(text, Object.assign(window, { window, self: window, module, exports: module.exports }));

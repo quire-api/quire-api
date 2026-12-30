@@ -19,6 +19,8 @@ The Quire API project compiles annotated source and documentation into a browsab
 
 The styles depend on how Redoc nests its elements, so its version is exact in `package.json`. After an update, compare the page before and after: the parts to check first are marked `[structure]` in `doc_page/page.css` and `doc_page/marks.js`.
 
+The build writes `dist/licenses.txt` with the licences of what is in the page. It fails if a package has no licence text; then add the text to `doc_page/licenses/` and `doc_page/licenses.js`. Code that a package copied from another one is listed there by hand, so look for new copies after an update.
+
 ## Prerequisites
 
 - A **JDK** and **Maven** installed. The build downloads Node.js and npm by itself.

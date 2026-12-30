@@ -1,5 +1,6 @@
 /* The page below the header; header.css has the header.
    The site's app.css is in a layer (see page.html), so everything here wins over it. */
+/* The licence of the font is in licenses.txt */
 @font-face {
   font-family: Inter;
   font-weight: 100 900;
