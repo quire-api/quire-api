@@ -869,8 +869,11 @@ public class ProjectResource {
       + "Any other value returns `400 Bad Request`.";
 
     private static final String APPV_CAT_USERS =
-        "`claimers` and `approvers` are lists of user OIDs; omit them or pass "
-      + "`null` for anyone, `[]` for the project's admins only.";
+        "`claimers` and `approvers` are lists of users, each an OID, ID, "
+      + "email or `\"me\"` (the authenticated user). Each must be a member of "
+      + "the project or of one of its external teams; otherwise it returns "
+      + "`400` and nothing is saved. Pass `null` for anyone, or `[]` for the "
+      + "project's admins only.";
 
     private static final String ADD_APPV_CAT_NOTES =
         "Adds an [approval category](#definition-AppvCat) to the project and "
@@ -885,7 +888,7 @@ public class ProjectResource {
       + "  \"approvers\": [\"iDsPd.QP_qM.hN.Trymukn8b\"]\n"
       + "}\n"
       + "```\n\n"
-      + APPV_CAT_USERS + "\n\n"
+      + APPV_CAT_USERS + " Omitting the key also means anyone.\n\n"
       + "An `id` already in use in the project returns `409`; a plan "
       + "without multiple approval categories, `402`.";
 
