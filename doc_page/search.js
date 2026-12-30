@@ -139,5 +139,5 @@ function find(entries, q) {
     // A section that only has the words below one of its headings would be the same result twice
     const best = {};
     for (const f of found) if (f.section) best[f.section] = Math.max(best[f.section] || 0, f.score);
-    return found.filter(f => f.score >= NAME / 2 || !(best[f.meta] >= f.score));
+    return found.filter(f => f.score >= NAME / 2 || !(best[f.meta] >= f.score)).sort((a, b) => b.score - a.score);
 }
