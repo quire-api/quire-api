@@ -94,7 +94,7 @@ body {
 }
 #redoc .search-input::placeholder { opacity: 1; color: var(--text-3); }
 #redoc .search-input:hover { border-color: rgba(0, 0, 0, 0.42); }
-#redoc .search-input:focus { border-color: var(--green); box-shadow: 0 1px var(--green); }
+#redoc .search-input:focus { border-color: var(--green); box-shadow: none; } /* app.css has a ring */
 #redoc .search-icon { position: absolute; top: 27px; left: 22.8px; width: 14px; height: 14px; }
 #redoc .search-icon path { fill: rgba(0, 0, 0, 0.9); }
 #redoc [role="search"] > i { top: 16px; right: 22.8px; width: 22px; margin: 0; font-size: 18px; line-height: 36px; text-align: right; color: rgba(0, 0, 0, 0.42); }
@@ -104,25 +104,22 @@ body {
 #redoc [data-role="search:results"] { min-height: 0; max-height: none; margin: 0; padding: 5px 22.8px; border: 0; font-size: 14px; background: #fff; }
 #redoc div[data-role="search:results"] { margin: 0 -22.8px; padding: 24px 22.8px; border-bottom: 1px solid var(--line); line-height: 21px; text-align: center; color: rgba(0, 0, 0, 0.42); }
 #redoc [data-role="search:results"] li { margin: 0 !important; border-radius: 4px; }
-#redoc .menu-content [data-role="search:results"] li label { display: flex; gap: 8px; margin: 0; padding: 12px 18px; border-radius: 4px; text-transform: none; line-height: 20px; }
+#redoc .menu-content [data-role="search:results"] li label { display: flex; gap: 8px; margin: 0; padding: 6px 18px; border-radius: 4px; text-transform: none; line-height: 20px; }
 #redoc .menu-content [data-role="search:results"] li label:is(:hover, .active) { background: #f8f8f8; }
 #redoc .menu-content [data-role="search:results"] li label.active { color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-/* The groups: the grey name above the first result, or the top entry itself. client.js sets the attributes */
+/* The groups: the grey name above the first result. client.js sets the attributes */
 #redoc [data-role="search:results"] li { cursor: default; }
-#redoc [data-role="search:results"] li:is([data-group], [data-head]):not(:first-child) { margin-top: 8px !important; }
+#redoc [data-role="search:results"] li[data-group]:not(:first-child) { margin-top: 8px !important; }
 #redoc [data-role="search:results"] li[data-group]::before {
   content: attr(data-group);
   display: block;
-  padding: 12px 18px 4px 0;
+  padding: 18px 18px 7px 0;
   font-size: 12px;
   line-height: 16px;
   text-transform: capitalize;
   color: var(--text-3);
 }
 #redoc .menu-content [data-role="search:results"] li[data-top] label { text-transform: capitalize; }
-/* Its name is in line with the grey ones, and the box around it begins before */
-#redoc [data-role="search:results"] li[data-head] { margin-left: -12px !important; }
-#redoc .menu-content [data-role="search:results"] li[data-head] label { padding-left: 12px; }
 #redoc [data-role="search:results"] span[data-hint]::before { content: attr(data-hint); display: block; font-size: 12px; line-height: 16px; color: var(--text-3); }
 #redoc [data-role="search:results"] li:focus-visible { outline: 0; }
 #redoc [data-role="search:results"] :is(li:focus-visible > label, span:focus-visible) { outline: 2px solid var(--green); outline-offset: -2px; }
@@ -141,8 +138,10 @@ body {
   color: #fff;
   background: var(--green);
 }
-#redoc mark { border-radius: 2px; color: inherit; background: rgba(5, 132, 62, 0.2); }
-#redoc :is(pre, .redoc-json) mark { background: rgba(80, 200, 130, 0.45); }
+/* The words of the search, in the colour of the site's app.css: in the page, where Redoc marks them, and in
+   the names of the results (see client.js). The text is dark, as it is light in the dark column */
+#redoc mark { border-radius: 2px; color: var(--text); text-shadow: none; background: var(--search-highlight-bg-color, #ffdb88); }
+#redoc ::highlight(search-results) { color: var(--text); background-color: var(--search-highlight-bg-color, #ffdb88); }
 
 /* ---- Title, and the box at its right, which build.js puts in the description */
 #redoc .api-info { padding-top: 32.68px; padding-bottom: 30.4px; }
@@ -156,7 +155,7 @@ body {
 }
 @media (max-width: 1023px) { #redoc .api-endpoint { display: none; } }
 #redoc .api-endpoint h5 { margin: 0 0 7.6px; font-size: 15.2px; font-weight: 700; line-height: 21.28px; }
-#redoc .api-endpoint h5 span { margin: 0; opacity: 0.5; font: inherit; color: inherit; }
+#redoc .api-endpoint h5 span { margin: 0; opacity: 1; font: inherit; color: rgba(245, 245, 245, 0.5); }
 #redoc .api-endpoint pre { margin: 0 0 22.8px; }
 
 /* ---- Headings. A section starts at its line, where a link to it lands */
@@ -551,7 +550,7 @@ body {
   opacity: 1;
   color: rgb(245, 245, 245);
 }
-#redoc .react-tabs__tab-panel > div > div:first-child:not(:only-child) > div { opacity: 0.5; }
+#redoc .react-tabs__tab-panel > div > div:first-child:not(:only-child) > div { color: rgba(245, 245, 245, 0.5); }
 #redoc [role="tablist"] { margin: 0 0 7.6px; padding: 0; }
 #redoc [role="tab"] {
   margin: 0 12px 0 0;

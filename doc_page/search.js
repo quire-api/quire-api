@@ -16,6 +16,7 @@ module.exports = function useSearch(store) {
     store.search = {
         search: async q => grouped(find(entries ||= [...menu.flatItems.filter(i => i.type !== 'group').map(i => entryOf(i, store)),
             ...headingsOf(menu, headings)], q), menu),
+        matchesIn,
         placesOf: ids => placesOf(ids.map(id => menu.getItemById(id))),
         dispose() {},
     };
@@ -120,10 +121,23 @@ function score(entry, { word, whole }) {
     return best + (inText ? 30 : 0);
 }
 
-function find(entries, q) {
-    // A path stays one word; "rate-limit" is two
-    const words = q.toLowerCase().split(/\s+/).flatMap(w => w.includes('/') ? w : w.split('-')).filter(Boolean)
+// A path stays one word; "rate-limit" is two
+function wordsOf(q) {
+    return q.toLowerCase().split(/\s+/).flatMap(w => w.includes('/') ? w : w.split('-')).filter(Boolean)
         .map(word => ({ word, whole: new RegExp(`(?<![\\p{L}\\p{N}])${escape(word)}s?(?![\\p{L}\\p{N}])`, 'u') }));
+}
+
+// Where score() finds the words in a name: as whole words, or else as parts of words
+function matchesIn(name, q) {
+    const all = source => [...name.matchAll(new RegExp(source, 'giu'))].map(m => [m.index, m.index + m[0].length]);
+    return wordsOf(q).flatMap(({ word, whole }) => {
+        const found = all(whole.source);
+        return found.length ? found : all(escape(word));
+    });
+}
+
+function find(entries, q) {
+    const words = wordsOf(q);
     if (!words.length) return [];
     const phrase = words.map(w => w.word).join(' ');
     const found = [];
@@ -164,17 +178,17 @@ function grouped(found, menu) {
     return [...groups.values()].flat().map((meta, i) => ({ meta, score: -i })); // Redoc sorts by the score
 }
 
-// What the list shows around each result: the name of the group above the first one, unless that is the
-// top entry itself, which then heads the group, and what tells results with the same name apart
+// What the list shows around each result: the name of the group above the first one, and what tells
+// results with the same name apart
 function placesOf(items) {
     const tops = items.map(topOf);
     return items.map((item, i) => {
-        const top = tops[i], isTop = item.id === top.id, isFirst = tops[i - 1]?.id !== top.id, name = item.sidebarLabel;
+        const top = tops[i], isTop = item.id === top.id, name = item.sidebarLabel;
         const twice = items.some((other, j) => j !== i && tops[j].id === top.id && other.sidebarLabel === name);
         const hint = twice && !isTop ? item.section?.sidebarLabel || item.path?.trim() : undefined;
         return {
-            isTop, hint, isHead: isTop && isFirst,
-            group: !isTop && isFirst ? top.sidebarLabel : undefined,
+            isTop, hint,
+            group: tops[i - 1]?.id !== top.id ? top.sidebarLabel : undefined,
             label: [name, hint, !isTop && top.sidebarLabel].filter(Boolean).join(', '),
         };
     });

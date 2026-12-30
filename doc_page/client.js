@@ -38,19 +38,38 @@ function scrollTo(list, marked) {
 }
 
 // Shows the groups in the list of results. They are attributes, which page.css shows, as the list is Redoc's
-function showGroups(box, { placesOf }) {
+function showGroups(box, { placesOf, matchesIn }) {
     const set = (e, name, value) => value ? e.setAttribute(name, value) : e.removeAttribute(name);
+    // Marks the words of the search in the names of the results. The list is Redoc's, so this doesn't put
+    // elements in it. A browser without CSS.highlights shows no marks
+    const markNames = () => {
+        if (!window.CSS?.highlights) return;
+        const q = box.querySelector('.search-input').value;
+        const ranges = [];
+        for (const name of box.querySelectorAll('[data-role="search:results"] > li label > span:last-of-type')) {
+            const text = name.firstChild;
+            if (text?.nodeType !== Node.TEXT_NODE) continue;
+            for (const [start, end] of matchesIn(text.data, q)) {
+                const range = new Range();
+                range.setStart(text, start);
+                range.setEnd(text, end);
+                ranges.push(range);
+            }
+        }
+        if (ranges.length) CSS.highlights.set('search-results', new Highlight(...ranges));
+        else CSS.highlights.delete('search-results');
+    };
     let shown;
     new MutationObserver(() => {
         const results = [...box.querySelectorAll('[data-role="search:results"] > li')];
-        placesOf(results.map(li => li.dataset.itemId)).forEach(({ isTop, isHead, group, hint, label }, i) => {
+        placesOf(results.map(li => li.dataset.itemId)).forEach(({ isTop, group, hint, label }, i) => {
             const li = results[i];
             li.toggleAttribute('data-top', isTop);
-            li.toggleAttribute('data-head', isHead);
             set(li, 'data-group', group);
             set(li.querySelector('label > span:last-of-type'), 'data-hint', hint);
             li.setAttribute('aria-label', label); // for screen readers
         });
+        markNames();
         // Only if the results or the marked one changed, so that the mouse can scroll the list away from it
         const marked = results.find(li => li.querySelector('label.active'));
         const now = [marked, ...results].map(li => li?.dataset.itemId).join();
@@ -61,6 +80,7 @@ function showGroups(box, { placesOf }) {
     box.addEventListener('input', () => {
         const list = box.querySelector('ul[data-role="search:results"]');
         if (list) scrollTo(list);
+        markNames();
     });
     // The name of a group is no result, but it's in the box of the first one
     box.addEventListener('click', e => { if (e.target.matches('li')) e.stopPropagation(); }, true);
