@@ -9,6 +9,8 @@ For a complete guide, see our [blog post](https://quire.io/blog/p/webhook.html).
 
 Every payload carries `token`, the Webhook Token you set when configuring your app, and `secret`, your app's Client Secret. Check both before trusting a payload, and ignore it if either doesn't match.
 
+The payloads are described in the <a href="https://quire.io/dev/api/openapi.yaml">OpenAPI 3.1 spec</a>, under `webhooks`.
+
 ## System Events
 
 A system event is used to notify your app about system or app's activities.
@@ -90,28 +92,36 @@ A notification is the information about an update (aka., an activity). Here is a
     },
     "message": "<a href=\"https://quire.io/u/john.doer\">John Doer</a> added <a href=\"https://quire.io/w/MyProjects/101\">Brand new start</a>",
     "text": "John Doer added Brand new start",
-    "url": "https://quire.io/w/MyProjects/101"
+    "url": "/w/MyProjects/101"
   } 
 }
 ```
 
 * `type` is the activity's type (see [Activity Types](https://github.com/quire-api/quire-api/blob/master/docs/activity_types.md)), and `when` is when it happened, in milliseconds since the epoch.
 
-* `what` is the task, project, or organization the activity is about, depending on `type`. It is the full record, as [Get an existing task by its ID](#operation--task-id--projectId---taskId--get), [Get a project by ID](#operation--project-id--id--get) or [Get an organization by ID](#operation--organization-id--id--get) returns it, except that a task carries no formula field values.
+* `what` is the task, project, or organization the activity is about, depending on `type`. It is the full record, as [Get an existing task by its ID](#operation--task-id--projectId---taskId--get), [Get a project by ID](#operation--project-id--id--get) or [Get an organization by ID](#operation--organization-id--id--get) returns it, except that a task carries no formula field values. If the task can't be loaded, `what` holds only its `oid`, `id`, `name` and `otype`, or its `oid` alone.
 
 * `user` is the user who did it.
 
-* The `data` map may also include an optional `value` field, which provides detailed information as a map. For example, for an assignment notification, `value` includes the assignee’s ID, name, and URL.
+* `url` is where to see it on Quire, as a path relative to `https://quire.io`, or `null` if there is no such page.
+
+* The `data` map may also include an optional `value` field, which provides detailed information, usually as a map. For example, for an assignment notification, `value` includes the assignee’s ID, name, and URL.
+
+* If a task's or project's *start* or *due* is set (types `9`, `38`, `116` and `120`), `value` is a string instead: the date, such as `"2026-05-25"`, or the date/time in UTC, such as `"2026-05-25T09:30Z"`.
 
 * For a reminder's change (types `84`, `87`, `88`, `192`, `193` and `194` in [Activity Types](https://github.com/quire-api/quire-api/blob/master/docs/activity_types.md)), `value` is the reminder itself, as [Get a reminder by OID](#operation--reminder--oid--get) returns it, or only its `oid` once removed.
 
 * If the notification is about a *start* or *due* change, the `data` map will include an additional `due` field. This value is a date/time formatted in the user’s locale and time zone.
 
+* If a task's status is changed (types `5`, `6` and `11`), the `data` map will include `status` (new value) and `previousStatus` (prior value).
+
 * If `what` is a task, its `parent` field holds the parent's `oid` and `id`, or `null` if the task has no parent. If the task’s parent also has a parent, the map includes a nested `parent` field as well.
 
-* The `projectSummary` and `organizationSummary` fields provide information about the project and organization where the event occurred.
+* The `projectSummary` and `organizationSummary` fields provide information about the project and organization where the event occurred. Each is sent only if there is one: an organization's activity has no `projectSummary`.
 
-* There is an additional field, `taskSummaries`, for activities that can affect multiple tasks (for example, removing a task that has subtasks). This field is a list of `map` instances. Each `map` represents a task that was changed, with some of the fields that [Get a task by ID](#operation--task-id--projectId---taskId--get) returns, in the same form (e.g., `nameText` and `nameHtml` along with `name`). If any of that task's subtasks were also changed, they are included in the map’s `tasks` field.
+* `team` and `channel` are sent only if the follower specifies them, as described below.
+
+* The `data` map will include an additional field, `taskSummaries`, for activities that can affect multiple tasks (for example, removing a task that has subtasks). This field is a list of `map` instances. Each `map` represents a task that was changed, with some of the fields that [Get a task by ID](#operation--task-id--projectId---taskId--get) returns, in the same form (e.g., `nameText` and `nameHtml` along with `name`). If any of that task's subtasks were also changed, they are included in the map’s `tasks` field.
     - Please refer to [Activity Types | taskSummaries](https://github.com/quire-api/quire-api/blob/master/docs/activity_types.md#tasksummaries).
 
 ## Registration for Notifications

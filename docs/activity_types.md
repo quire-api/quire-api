@@ -62,14 +62,15 @@
 
 **Notes**
 
-- For types `5`, `6`, and `11`, two extra fields are included:  
+- For types `5`, `6`, and `11`, two extra fields are included in `data`:  
   `status` (new value) and `previousStatus` (prior value).
+- For types `9` and `38`, `value` is a string: the date, such as `"2026-05-25"`, or the date/time in UTC, such as `"2026-05-25T09:30Z"`.
 - For types `84`, `87`, and `88`, `value` is the reminder, as `GET /reminder/{oid}` returns it — only its `oid` for `88`, since the reminder is gone.
 - A reminder that changes because its task did (the task gaining or losing its date, being duplicated or transferred) sends none of these; the task's own activity reports it.
 
 ### taskSummaries
 
-An additional field for activities that can affect multiple tasks -- for example, removing a task that has subtasks (`1`). This field is a list of `map` instances. Each `map` represents a task that was changed. If any of that task's subtasks were also changed, they are included in the map’s `tasks` field.
+An additional field of `data` for activities that can affect multiple tasks -- for example, removing a task that has subtasks (`1`). This field is a list of `map` instances. Each `map` represents a task that was changed. If any of that task's subtasks were also changed, they are included in the map’s `tasks` field.
 
 Each `map` holds some of the fields that [Get a task by ID](https://quire.io/dev/api/#operation--task-id--projectId---taskId--get) returns, in the same form: `name` comes with `nameText` and `nameHtml`, and `description` (Markdown) with `descriptionText` and `descriptionHtml`.
 
@@ -205,6 +206,7 @@ The source project will receive a remove-task event (`1`), and the target projec
 
 **Notes**
 
+- For types `116` and `120`, `value` is a string, as for types `9` and `38`.
 - For types `192`, `193`, and `194`, `value` is the reminder, as `GET /reminder/{oid}` returns it — only its `oid` for `194`, since the reminder is gone.
 
 ---

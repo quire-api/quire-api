@@ -1,0 +1,320 @@
+# What the OpenAPI 3.1 spec (dist/openapi.yaml) has beside, or instead of,
+# what is converted from the Swagger 2.0 one. A null removes the key.
+info:
+  description: |-
+    The REST API of Quire. See the [API reference](https://quire.io/dev/api/) for the guides.
+# The same access token. With OAuth2 alone, some clients send it without `Bearer`
+security:
+- OAuth2: []
+- BearerAuth: []
+paths:
+  # The body of a download or an upload is the file itself
+  '/att/{type}/{ownerOid}/{key}/{name}':
+    get:
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema: &file
+                contentMediaType: application/octet-stream
+  '/comment/attach/{commentOid}/{filename}':
+    post:
+      requestBody:
+        content: &upload
+          application/json:
+          application/octet-stream:
+            schema: *file
+  '/task/attach/id/{projectId}/{taskId}/{filename}':
+    post:
+      requestBody:
+        content: *upload
+  '/task/attach/{taskOid}/{filename}':
+    post:
+      requestBody:
+        content: *upload
+webhooks:
+  token-revocation:
+    post:
+      tags: [webhook]
+      security: []
+      summary: A token expired or was revoked.
+      description: Clean up your storage if necessary.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookTokenRevocation'
+      responses: &responses
+        2XX:
+          description: Received. Any other status, or none within 1 minute, makes Quire retry.
+  host-revocation:
+    post:
+      tags: [webhook]
+      security: []
+      summary: The user revoked the grant to a project or an organization.
+      description: Clean up your storage if necessary.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookHostRevocation'
+      responses: *responses
+  task-notification:
+    post:
+      tags: [webhook]
+      security: []
+      summary: Something happened to a task.
+      description: A notification whose `data.type` is below 100.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookTaskNotification'
+      responses: *responses
+  project-notification:
+    post:
+      tags: [webhook]
+      security: []
+      summary: Something happened to a project.
+      description: A notification whose `data.type` is from 100 to 199.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookProjectNotification'
+      responses: *responses
+  organization-notification:
+    post:
+      tags: [webhook]
+      security: []
+      summary: Something happened to an organization.
+      description: A notification whose `data.type` is 200 or above.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookOrganizationNotification'
+      responses: *responses
+components:
+  securitySchemes:
+    OAuth2:
+      flows:
+        authorizationCode:
+          scopes: {}
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: The access token that OAuth 2.0 gives your app.
+  schemas:
+    CreateTaskBody:
+      properties:
+        peekaboo: &peekaboo
+          x-type:
+          oneOf:
+          - type: boolean
+          - type: integer
+          - type: string
+    UpdateTaskBody:
+      properties:
+        peekaboo: *peekaboo
+    BulkUpdateTaskItem:
+      properties:
+        peekaboo: *peekaboo
+    TaskWithParentInfo:
+      properties:
+        parent: &parent
+          $ref:
+          anyOf:
+          - $ref: '#/components/schemas/TaskInfo'
+          - type: 'null'
+    TaskWithProjectParentInfo:
+      properties:
+        parent: *parent
+
+    # System events
+    WebhookTokenRevocation:
+      type: object
+      required: [type, token, secret, data]
+      properties:
+        type: &system
+          type: string
+          enum: [system]
+        token: &token
+          type: string
+          description: The Webhook Token you set when configuring your app. Ignore the payload if it doesn't match.
+          examples: [hook-token-defined-by-you]
+        secret: &secret
+          type: string
+          description: Your app's Client Secret. Ignore the payload if it doesn't match.
+          examples: [your-client-secret]
+        data:
+          type: object
+          required: [type, token]
+          properties:
+            type:
+              type: string
+              enum: [token-revocation]
+            token: &refreshToken
+              type: string
+              description: The refresh token.
+              examples: [the-refresh-token]
+    WebhookHostRevocation:
+      type: object
+      required: [type, token, secret, data]
+      properties:
+        type: *system
+        token: *token
+        secret: *secret
+        data:
+          type: object
+          required: [type, token, host]
+          properties:
+            type:
+              type: string
+              enum: [host-revocation]
+            token: *refreshToken
+            host:
+              type: string
+              description: |-
+                OID of the project or organization.
+
+                `*`, with no `otype`, when the user revokes a grant that covered all their organizations and projects but still has other grants for your app.
+            otype:
+              type: string
+              enum: [Project, Organization]
+              description: What `host` is.
+
+    # Notifications
+    WebhookTaskNotification:
+      type: object
+      required: &notificationRequired [type, token, secret, data]
+      properties:
+        <<: &notification
+          type:
+            type: string
+            enum: [notification]
+          token: *token
+          secret: *secret
+          team:
+            type: string
+            description: The `team` of the follower `app|team|channel`, if any.
+          channel:
+            type: string
+            description: The `channel` of the follower `app|team|channel` or `app|/path|channel`, if any.
+          projectSummary:
+            description: The project where it happened, if any.
+            $ref: '#/components/schemas/SimpleEntityWithId'
+          organizationSummary:
+            description: The organization where it happened, if any.
+            $ref: '#/components/schemas/SimpleEntityWithId'
+        data:
+          $ref: '#/components/schemas/WebhookTaskActivity'
+    WebhookProjectNotification:
+      type: object
+      required: *notificationRequired
+      properties:
+        <<: *notification
+        data:
+          $ref: '#/components/schemas/WebhookProjectActivity'
+    WebhookOrganizationNotification:
+      type: object
+      required: *notificationRequired
+      properties:
+        <<: *notification
+        data:
+          $ref: '#/components/schemas/WebhookOrganizationActivity'
+    WebhookTaskActivity:
+      type: object
+      required: &activityRequired [type, when, what, user, message, text, url]
+      properties:
+        <<: &activity
+          type: &activityType
+            type: integer
+            description: The [activity type](https://github.com/quire-api/quire-api/blob/master/docs/activity_types.md).
+          when:
+            type: integer
+            format: int64
+            description: When it happened, in milliseconds since the epoch.
+            examples: [1569831612000]
+          user:
+            description: The user who did it.
+            $ref: '#/components/schemas/TaskUser'
+          message:
+            type: string
+            description: What happened, in HTML.
+          text:
+            type: string
+            description: What happened, in plain text.
+          url:
+            type: [string, 'null']
+            description: Where to see it on Quire, as a path relative to `https://quire.io`, or `null` if there is no such page.
+            examples: [/w/MyProjects/101]
+          value:
+            description: |-
+              Details, depending on `type`. Omitted if there are none.
+
+              - The date, a string such as `2026-05-25`, or the date/time in UTC, such as `2026-05-25T09:30Z`, when a start or due date of a task or a project is set.
+              - The reminder, as the `Reminder` schema, when one is added or edited; only its `oid` when removed.
+              - Otherwise an object about what is added, removed or set, e.g. the `oid`, `id`, `name` and `url` of an assignee.
+
+              See [Activity Types](https://github.com/quire-api/quire-api/blob/master/docs/activity_types.md).
+        type:
+          <<: *activityType
+          maximum: 99
+        what:
+          description: The task, without the values of formula fields. If it can't be loaded, only its `oid`, `id`, `name` and `otype`, or its `oid` alone.
+          $ref: '#/components/schemas/TaskWithParentInfo'
+        due: &due
+          type: string
+          description: The start or due date that was set, in the user's locale and time zone.
+        status:
+          type: integer
+          description: The new status, for the types `5`, `6` and `11`.
+        previousStatus:
+          type: integer
+          description: The prior status, for the types `5`, `6` and `11`.
+        taskSummaries:
+          type: array
+          description: The tasks that were changed, for an activity that can affect several, such as removing a task that has subtasks.
+          items:
+            $ref: '#/components/schemas/WebhookTaskSummary'
+    WebhookProjectActivity:
+      type: object
+      required: *activityRequired
+      properties:
+        <<: *activity
+        type:
+          <<: *activityType
+          minimum: 100
+          maximum: 199
+        what:
+          description: The project.
+          $ref: '#/components/schemas/Project'
+        due: *due
+    WebhookOrganizationActivity:
+      type: object
+      required: *activityRequired
+      properties:
+        <<: *activity
+        type:
+          <<: *activityType
+          minimum: 200
+        what:
+          description: The organization.
+          $ref: '#/components/schemas/Organization'
+    WebhookTaskSummary:
+      description: A changed task, with some of the fields of `Task`.
+      allOf:
+      - $ref: '#/components/schemas/Task'
+      - type: object
+        properties:
+          tasks:
+            type: array
+            description: Its subtasks that were changed too.
+            items:
+              $ref: '#/components/schemas/WebhookTaskSummary'
