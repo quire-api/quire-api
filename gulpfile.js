@@ -20,9 +20,14 @@ function clean() {
 // `allowEmptyValue`, which swagger-maven-plugin writes, and a null `type`,
 // with which examples.yaml drops the generated type.
 // A property with one of these names is kept.
+// Also makes real JSON of an example like `["me"]`: swagger-core writes the one
+// of a list, an object or a `$ref` (a Number) as text. A string keeps its example.
 function cleanSchema(schema) {
     if (!schema || typeof schema != 'object') return;
 
+    const type = schema.type || schema.$ref;
+    if (typeof schema.example == 'string' && type && type != 'string')
+        schema.example = parseExample(schema.example, type);
     delete schema.position;
     delete schema.allowEmptyValue;
     if (schema.type === null) delete schema.type;
@@ -31,6 +36,14 @@ function cleanSchema(schema) {
     (schema.allOf || []).forEach(cleanSchema);
     cleanSchema(schema.items);
     cleanSchema(schema.additionalProperties);
+}
+
+function parseExample(example, type) {
+    try {
+        return JSON.parse(example);
+    } catch (e) {
+        throw new Error(`The example of a property of type ${type} must be JSON: ${example}`);
+    }
 }
 
 // The number of commits that changed the source of the spec, so info.version

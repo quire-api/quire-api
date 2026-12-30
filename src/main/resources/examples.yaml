@@ -44,61 +44,19 @@ definitions:
         - sfsvLbDVPvi1QMf2GkDn7VSy
   CreateTaskBody:
     properties:
-      tags:
-        example:
-        - X6nmx9XjEO2wKbqeB1pRT43C
-      assignees:
-        example:
-        - 6QMKkEPBVWETLWrXqws94ALU
-      followers:
-        example:
-        - tzufRLqCnud74dARyDSvjWDl
       peekaboo:
         example: true
         type: # none: any value, as Swagger 2.0 has no anyOf
         x-type: boolean | integer | string
   UpdateTaskBody:
     properties:
-      assignees:
-        example:
-        - 6QMKkEPBVWETLWrXqws94ALU
-      addAssignees:
-        example:
-        - 6QMKkEPBVWETLWrXqws94ALU
-      removeAssignees:
-        example:
-        - Job4NSW9xK6Owcke8iKj7zyH
-      tags:
-        example:
-        - ITaVbkhh3iVcEcV3vuSLeE2k
-      addTags:
-        example:
-        - X6nmx9XjEO2wKbqeB1pRT43C
-      removeTags:
-        example:
-        - mPAQrYU1qt8wAYAInKRlTnvl
       peekaboo:
         example: true
         type: # none: any value, as Swagger 2.0 has no anyOf
         x-type: boolean | integer | string
-      followers:
-        example:
-        - tzufRLqCnud74dARyDSvjWDl
-        - app
-      addFollowers:
-        example:
-        - sfsvLbDVPvi1QMf2GkDn7VSy
-      removeFollowers:
-        example:
-        - aBuz4MwfZ5CasOae6stnFa2f
   BulkUpdateTaskItem:
     properties:
       peekaboo:
         example: true
         type: # none: any value, as Swagger 2.0 has no anyOf
         x-type: boolean | integer | string
-  Recurring:
-    properties:
-      byweekday:
-        example: [1,4]
-
