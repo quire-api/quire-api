@@ -32,7 +32,7 @@ HTTP/1.1 429 Too Many Requests
 Retry-After: 37
 Content-Type: application/json
 
-{"code": 429, "message": "..."}
+{"code": 429, "message": "You cannot access Quire API more than 300 times in a minute. Please contact us for more quota."}
 ```
 
 Apart from the limits above, more than 500 requests in progress at once with the same access token from the same IP address

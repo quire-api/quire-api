@@ -78,6 +78,47 @@ function addSamples(spec, schemasOf, setSample) {
     }
 }
 
+// Marks the properties in the `x-null` of a schema, a list, as ones that can be
+// null. The upgrader makes the type `null` of it in OpenAPI 3.1
+function addNulls(definitions) {
+    for (const [name, schema] of Object.entries(definitions)) {
+        for (const property of schema['x-null'] || []) {
+            if (!schema.properties?.[property])
+                throw new Error(`x-null: ${name} has no property ${property}`);
+            schema.properties[property]['x-nullable'] = true;
+        }
+        delete schema['x-null'];
+    }
+}
+
+// Gives each error response its body and the sample that errors.yaml has for it
+function addErrors(swagger) {
+    const errors = jsToYaml.load(
+        fs.readFileSync('./src/main/resources/errors.yaml', 'utf8'));
+    const used = new Set();
+    for (const [path, name, { responses }] of operations(swagger))
+        for (const [status, response] of Object.entries(responses)) {
+            if (!isError(status)) continue;
+            const error = errors[status]?.find(
+                e => !e.for || new RegExp(e.for).test(`${name} ${path}`));
+            if (!error) throw new Error(`errors.yaml has no ${status} for ${name} ${path}`);
+            used.add(error);
+            response.schema = { $ref: '#/definitions/ErrorResponse' };
+            response.examples = {
+                'application/json': { code: error.code || Number(status), message: error.message }
+            };
+        }
+    for (const [status, entries] of Object.entries(errors))
+        for (const error of entries)
+            // The last one is also for endpoints to come
+            if (error.for && !used.has(error))
+                throw new Error(`errors.yaml: no endpoint takes the ${status} for ${error.for}`);
+}
+
+function isError(status) {
+    return /^[45]/.test(status);
+}
+
 // Swagger 2.0 has no example of a request, but `x-example` is common for it
 function addRequestExamples(swagger) {
     for (const [path, name, operation] of operations(swagger)) {
@@ -120,10 +161,19 @@ function isMap(value) {
 // Converts the merged Swagger 2.0 spec to OpenAPI 3.1
 function toOpenapi(swagger) {
     const openapi = upgrade(structuredClone(swagger), '3.1');
-    for (const [path, name, { parameters = [] }] of operations(swagger)) {
+    for (const [path, name, { parameters = [], responses }] of operations(swagger)) {
         const example = parameters.find(p => p.in == 'body')?.['x-example'];
         if (example) // the upgrader drops it
             openapi.paths[path][name].requestBody.content['application/json'].example = example;
+        // An error is JSON, also where the endpoint gives a file
+        for (const [status, { schema, examples }] of Object.entries(responses))
+            if (isError(status))
+                openapi.paths[path][name].responses[status].content = {
+                    'application/json': {
+                        schema: { $ref: schema.$ref.replace('definitions', 'components/schemas') },
+                        example: examples['application/json']
+                    }
+                };
     }
     override(openapi, jsToYaml.load(
         fs.readFileSync('./src/main/resources/openapi.yaml', 'utf8')));
@@ -149,9 +199,75 @@ async function writeSpec(file, spec, format) {
         errors.filter((e, i) => i === errors.findIndex(o => o.instancePath === e.instancePath))
             .map(e => `${e.instancePath || ''} ${e.message} ${JSON.stringify(e.params || '')}`) :
         [errors];
+    fail(`${file} is not valid ${format}`, lines);
+}
+
+function fail(message, lines) {
     const more = lines.length > 20 ? `\n  ... and ${lines.length - 20} more` : '';
-    throw new Error(`${file} is not valid ${format}:\n  `
-        + lines.slice(0, 20).join('\n  ') + more);
+    throw new Error(`${message}:\n  ` + lines.slice(0, 20).join('\n  ') + more);
+}
+
+// Fails the build if an example, or a sample composed from examples as Redoc
+// does, doesn't fit its schema.
+// It finds a wrong type or value of an enum, a missing required property and the
+// like. It can't find a property that the schema doesn't have, a wrong format
+// such as of a date, properties that exclude each other, content that makes no
+// sense, or anything in the code blocks of the texts and guides.
+function checkSamples(swagger, openapi) {
+    const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: false });
+    ajv.addSchema({ $id: 'spec', components: openapi.components });
+    const lines = new Set();
+
+    function check(where, schema, values) {
+        if (!values.length) return;
+        const validate = ajv.compile(JSON.parse(JSON.stringify(schema),
+            (key, value) => key == '$ref' ? value.replace(/^#/, 'spec#') : value));
+        for (const value of values)
+            if (!validate(value))
+                for (const { instancePath, message, params } of validate.errors)
+                    lines.add(`${where}${instancePath} ${message} ${JSON.stringify(params)}`);
+    }
+
+    function checkSchema(where, schema) {
+        if (!isMap(schema)) return;
+        check(where, schema, schema.examples || []);
+        for (const [name, property] of Object.entries(schema.properties || {}))
+            checkSchema(`${where}.${name}`, property);
+        for (const key of ['allOf', 'anyOf', 'oneOf'])
+            (schema[key] || []).forEach(s => checkSchema(where, s));
+        checkSchema(`${where}[]`, schema.items);
+        checkSchema(`${where}.*`, schema.additionalProperties);
+    }
+
+    function checkContent(where, content = {}) {
+        for (const media of Object.values(content)) {
+            if (!media.schema) continue;
+            checkSchema(where, media.schema);
+            const { example, examples } = media;
+            const values = example !== undefined ? [example] :
+                examples ? Object.values(examples).map(e => e.value) :
+                [sample(media.schema, {}, openapi)];
+            check(where, media.schema, values.filter(v => v !== undefined));
+        }
+    }
+
+    for (const [name, schema] of Object.entries(openapi.components.schemas))
+        checkSchema(name, schema);
+    const paths = { ...openapi.paths, ...openapi.webhooks };
+    for (const [path, name, { parameters = [], requestBody, responses }] of operations({ paths })) {
+        const where = `${name} ${path}`;
+        for (const parameter of parameters) {
+            // The upgrader drops the `x-example` of a parameter
+            const { 'x-example': example } = swagger.paths[path][name].parameters
+                .find(p => p.name == parameter.name && p.in == parameter.in);
+            check(`${where} ${parameter.in} parameter ${parameter.name}`, parameter.schema,
+                example !== undefined ? [example] : []);
+        }
+        checkContent(`${where} request`, requestBody?.content);
+        for (const [status, { content }] of Object.entries(responses))
+            checkContent(`${where} ${status}`, content);
+    }
+    if (lines.size) fail("Examples that don't fit their schema", [...lines]);
 }
 
 // Builds merged swagger.yaml and openapi.yaml, then the page with Redoc
@@ -162,14 +278,17 @@ async function build() {
         fs.readFileSync('./src/main/resources/examples.yaml', 'utf8'));
     merge(swaggerMain, swaggerExamples);
     Object.values(swaggerMain.definitions).forEach(cleanSchema);
+    addNulls(swaggerMain.definitions);
     addSamples(swaggerMain, spec => spec.definitions,
         (schema, example) => { schema.example = example; });
     addRequestExamples(swaggerMain);
+    addErrors(swaggerMain);
     swaggerMain.info.version = specVersion();
 
     await writeSpec(swaggerYaml, swaggerMain, 'Swagger 2.0');
     const openapi = toOpenapi(swaggerMain);
     await writeSpec(openapiYaml, openapi, 'OpenAPI 3.1');
+    checkSamples(swaggerMain, openapi);
 
     await buildPage(openapi, './src/main/resources/description', './dist');
 }

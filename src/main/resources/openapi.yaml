@@ -163,16 +163,6 @@ components:
         oneOf:
         - type: integer
         - type: string
-    TaskWithParentInfo:
-      properties:
-        parent: &parent
-          $ref:
-          anyOf:
-          - $ref: '#/components/schemas/TaskInfo'
-          - type: 'null'
-    TaskWithProjectParentInfo:
-      properties:
-        parent: *parent
 
     # System events
     WebhookTokenRevocation:

@@ -9,7 +9,32 @@
 #
 # If an endpoint needs another sample than its schema, give it the whole one:
 # `x-request-example` for the request, `examples` of the status for the response.
+# The samples of errors are in errors.yaml.
+#
+# Name the properties that can be null in the `x-null` of the schema.
 paths:
+  # The entry of a task that wasn't found is null
+  '/task/bulk-update/id/{projectId}':
+    put: &bulkResponse
+      responses:
+        '200':
+          schema:
+            items:
+              x-nullable: true
+  '/task/bulk-update/{projectOid}':
+    put: *bulkResponse
+  '/task/bulk-move/id/{projectId}':
+    put: *bulkResponse
+  '/task/bulk-move/{projectOid}':
+    put: *bulkResponse
+  '/task/bulk-transfer/id/{sourceProjectId}':
+    put: *bulkResponse
+  '/task/bulk-transfer/{sourceProjectOid}':
+    put: *bulkResponse
+  '/task/bulk-approve/id/{projectId}':
+    post: *bulkResponse
+  '/task/bulk-approve/{projectOid}':
+    post: *bulkResponse
   '/project/export-csv/id/{id}':
     get: &exportCsv
       produces:
@@ -103,6 +128,7 @@ definitions:
   UpdateProjectBody:
     # Copying `archived` or `public` would archive or publish the project
     x-sample-without: [followers, archived, public]
+    x-null: [start, due]
     properties:
       removeFollowers:
         example:
@@ -117,6 +143,7 @@ definitions:
   # `partner` and `members` exclude each other, and `private: false` both
   CreateChatBody: &createWork
     x-sample-without: [partner, members, private]
+    x-null: [members]
   CreateDocBody: *createWork
   CreateInsightBody: *createWork
   CreateDashboardBody: *createWork
@@ -143,11 +170,22 @@ definitions:
     - lookupType
     - currency
     - private # not with `viewMembers`
+    x-null: [viewMembers, editMembers]
   UpdateFieldBody: *numberField
   FieldConditionFormat: # `when` is for a date, `second` for a range
     x-sample-without: [when, second]
   CreateReminderBody:
     x-sample-without: [partner] # not with `members`
+    x-null: [members]
+  UpdateReminderBody:
+    x-null: [when, recurrence, name]
+  AddTimelogBody:
+    x-null: [user, billable, note]
+  UpdateTimelogBody:
+    x-null: [start, end, user, billable, note]
+  AddAppvCatBody: &appvCat
+    x-null: [claimers, approvers]
+  UpdateAppvCatBody: *appvCat
   CreateTaskBody:
     x-sample-without:
     - yourField # stands for a custom field
@@ -156,6 +194,7 @@ definitions:
     - peekaboo # hides the new task
     - partner # needs an external team
     - asUser # each of `tasks` must have the same
+    x-null: [etc]
     properties:
       peekaboo: &peekaboo
         example: true
@@ -180,6 +219,7 @@ definitions:
     - followers
     - successors
     - removeSuccessors # has the same task as `addSuccessors`
+    x-null: &updateTaskNull [due, recurrence, etc, sourceRef]
     properties:
       peekaboo: *peekaboo
       <<: *anyValues
@@ -197,6 +237,7 @@ definitions:
     - followers
     - successors
     - removeSuccessors
+    x-null: *updateTaskNull
     properties:
       peekaboo: *peekaboo
       <<: *anyValues
@@ -212,6 +253,7 @@ definitions:
   Recurrence:
     # The sample is weekly: without what belongs to the other frequencies
     x-sample-without: &notWeekly [byweekno, bydayno, bymonth, sincelatest]
+    x-null: [interval, sincelatest] # only in requests
     properties:
       <<: &recurrence
         byweekday:
@@ -276,12 +318,14 @@ definitions:
   FieldDefinitionWithName: *fieldDefinition
   Chat: &work
     x-sample-without: [partner, private] # not with `members`
+    x-null: [members]
   Doc: *work
   Insight: *work
   Dashboard: *work
   Sublist: *work
   Reminder:
     x-sample-without: [partner, cursor] # `cursor` is only in some lists
+    x-null: [members]
   Task: &taskSample
     x-sample-without:
     - yourField # stands for a custom field
@@ -289,9 +333,12 @@ definitions:
     - tasks # these are only in some lists
     - cropped
     - cursor
+    x-null: [toggledBy, partnerBy, archivedBy]
     properties: *anyValues
-  TaskWithParentInfo: *taskSample
-  TaskWithProjectParentInfo: *taskSample
+  TaskWithParentInfo: &taskWithParent
+    <<: *taskSample
+    x-null: [toggledBy, partnerBy, archivedBy, parent]
+  TaskWithProjectParentInfo: *taskWithParent
   TaskInfo:
     x-sample-without: [parent] # the top-level ancestor has none
   RemovedTasks:

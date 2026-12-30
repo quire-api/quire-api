@@ -59,7 +59,8 @@ public class Task extends SimpleTask {
 	@ApiModelProperty(value = "The timestamp of the most recent status change for this task.",
 		example = "2018-12-22T02:06:58.158Z", position = 70)
 	public String getToggledAt() { return null; }
-	@ApiModelProperty(value = "The user who last changed the status of this task, as `{oid, id, name}`.",
+	@ApiModelProperty(value = "The user who last changed the status of this task, as `{oid, id, name}`. "
+		+ "`null` if its status has never changed.",
 		position = 71)
 	public TaskUser getToggledBy() { return null; }
 

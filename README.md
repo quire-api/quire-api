@@ -34,7 +34,7 @@ Generate the static documentation into `dist/` (it runs `git pull`, then `mvn cl
 ./tool/build
 ```
 
-It writes `swagger.yaml`, `openapi.yaml` and the page. The page is finished HTML, which Redoc takes over in the browser. The build fails if a spec isn't valid, if the browser would render something else than the finished HTML, or if a link to an old anchor has no place to go.
+It writes `swagger.yaml`, `openapi.yaml` and the page. The page is finished HTML, which Redoc takes over in the browser. The build fails if a spec isn't valid, if an example doesn't fit its schema, if the browser would render something else than the finished HTML, or if a link to an old anchor has no place to go.
 
 ## Start the Docs Website
 

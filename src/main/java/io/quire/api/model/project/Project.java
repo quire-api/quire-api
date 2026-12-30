@@ -135,7 +135,7 @@ public class Project extends Identity {
     @ApiModelProperty(
         value = "Approval categories defined on this project. "
               + "Use the `add-appv-cat`, `update-appv-cat`, and "
-              + "`remove-appv-cat` extensions to mutate entries. Null "
+              + "`remove-appv-cat` extensions to mutate entries. Left out "
               + "when only the implicit default category is in effect.",
         position = 70
     )

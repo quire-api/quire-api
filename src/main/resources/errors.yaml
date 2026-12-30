@@ -1,0 +1,190 @@
+# The sample of each error response: a `code` and a `message` that the API returns.
+#
+# Of each status, the first entry whose `for` matches is taken. `for` is a
+# regular expression on the method and the path, such as
+# `put /task/move/id/{projectId}/{taskId}`. The last entry, without `for`, is
+# for the other endpoints. `code` is the status if it isn't given.
+#
+# The build stops if an endpoint has a status that isn't here, or if an entry
+# isn't used. The messages are copied from the server, so change them with it.
+'400':
+- for: /(add|remove)-emoji/
+  message: At most 20 emojis per request
+- for: /attach/
+  message: Uploading executable files is not allowed for this project.
+- for: ^post /comment/
+  message: 'Missing required field: `description`'
+- for: ^put /comment/
+  message: 'Not allowed to access field(s): owner'
+- for: ^get /insight/run/
+  message: Insight result is only supported for project-scoped insights.
+- for: ^post /insight/add-field/
+  message: 'Field `Total`: invalid `type` `number` for insight.'
+- for: /(update|remove|move)-field/
+  message: '`name` query parameter is required.'
+- for: /rename-field/
+  message: '`new-name` query parameter is required.'
+- for: ^post /project/add-field/
+  message: 'Field `Priority`: `options` is not applicable to type `number`.'
+- for: /add-appv-cat/
+  message: '`id` is required (valid ID).'
+- for: /update-appv-cat/
+  message: 'Nothing to update (supply at least one of: `name`, `claimers`, `approvers`).'
+- for: ^put /project/
+  message: Omit the time component for `due`, or set it to `00:00:00`.
+- for: ^put /organization/
+  message: 'Not allowed to access field(s): id'
+- for: ^put /(chat|doc|insight|dashboard|sublist)/
+  message: '`private` can''t be false for a record with `members` or `partner`: it is always hidden from guests and public visitors.'
+- for: ^post /(chat|doc|insight|dashboard|sublist)/
+  message: '`partner` can''t be combined with `members`: it is shared with all members of the project and of the team.'
+- for: ^get /reminder/list/
+  message: 'Invalid value for `limit`: 0 (expected a positive integer 1..1000, or `no` for unlimited; omit `?limit` for the default unpaginated full list).'
+- for: /reminder/
+  message: 'Invalid value for `leads[0]`: {"minutes":30, "days":1, "at":"09:00"} (expected exactly one of `{"minutes": n}` or `{"days": n, "at": "HH:mm"}`)'
+- for: ^post /notification
+  message: '`recipients` must be a list.'
+- for: /status/
+  message: 'Invalid value for `value`: -1 (expected a non-negative integer: 0 is the initial state, and 100 or above is completed).'
+- for: ^post /tag/
+  message: 'Missing required field: `name`'
+- for: ^put /tag/
+  message: 'Invalid color for `color`: blue'
+- for: /storage/
+  message: Not allowed to access `list`
+- for: ^get /task/list/
+  message: 'Invalid value for `status`: done (expected `completed`, `active`, or an integer 0..100, where 100 means every completed status).'
+- for: ^get /task/search
+  message: Missing query parameter(s)
+- for: /add-timelog/
+  message: '`end` must be on or after `start`.'
+- for: /(update|remove)-timelog/
+  message: '`start` query parameter is required to identify the timelog (ISO-8601, e.g. "2026-04-26T09:00:00Z").'
+- for: /bulk-add/
+  message: 'items[1]: Invalid value for `priority`: 99 (expected -1, 0, 1, or 2 (or one of Low/Medium/High/Urgent))'
+- for: /bulk-update/
+  message: 'items[0]: Specify exactly one of `oid` or `id`; got both.'
+- for: /bulk-remove/
+  message: 'items[0]: `item`: Must be a task OID, integer ID, or `#<id>` string; got {}.'
+- for: /bulk-approve/
+  message: '`state` query parameter is required (one of: request, change, approve, reject).'
+- for: /(bulk-)?move/
+  message: Missing query parameter(s)
+- for: /(bulk-)?transfer/
+  message: The source and target projects are the same.
+- for: ^post /task/
+  message: 'Missing required field: `name`'
+- for: ^put /task/
+  message: 'Invalid value for `priority`: 99 (expected -1, 0, 1, or 2 (or one of Low/Medium/High/Urgent))'
+- message: Bad request.
+
+# 469: a limit of the plan. 470, a subscription that has expired, has the message
+# "You cannot perform this action for an organization with a subscription plan that has ended."
+'402':
+- for: /attach/
+  code: 469
+  message: Unable to upload file readme.txt due to quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /add-field/
+  code: 469
+  message: Unable to perform this action due to custom fields quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /sublist/
+  code: 469
+  message: Unable to perform this action due to sublist quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /doc/
+  code: 469
+  message: Unable to perform this action due to document quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /chat/
+  code: 469
+  message: Unable to perform this action due to chat channel quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /insight/
+  code: 469
+  message: Unable to perform this action due to insight quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /dashboard/
+  code: 469
+  message: Unable to perform this action due to dashboard quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /status/
+  code: 469
+  message: Unable to perform this action due to task statuses quota limitations. Please upgrade your subscription or contact us for more details.
+- for: /project/export-
+  code: 469
+  message: Exporting to JSON/CSV isn't supported on the free plan.
+- for: /reminder/
+  code: 469
+  message: Your current subscription doesn't allow you to access this feature (Shared reminders).
+- for: ^put /project/(id/)?{\w+}$
+  code: 469
+  message: Your current subscription doesn't allow you to access this feature (Public projects).
+- for: /storage/
+  code: 469
+  message: 'Too many items stored for this access token (limit: 15)'
+- for: /task/list/
+  code: 469
+  message: 'Subtree fetch (`?depth>1`) requires the Professional plan or above. Free-plan workaround: call `GET /task/list/id/{prj}/{parentId}` per level (omit `?depth` or use `?depth=1`) — flat single-level lists are unrestricted.'
+- for: /task/search/
+  code: 469
+  message: '`limit` exceeds the maximum allowed for the free plan (max: 30).'
+- for: /task/search-
+  code: 469
+  message: Searching by organization or folder isn't supported on the free plan.
+- for: /bulk-add/
+  code: 469
+  message: The call creates 120 tasks (nested ones included), more than this plan's per-call cap of 50 (its per-minute rate limit). Split it, or upgrade the plan.
+- for: /bulk-
+  code: 469
+  message: Body array length 120 exceeds this plan's per-call cap of 50 (its per-minute rate limit). Split it, or upgrade the plan.
+- for: /task/
+  code: 469
+  message: Unable to perform this action due to task quota limitations. Please upgrade your subscription or contact us for more details.
+- code: 469
+  message: Your current subscription doesn't allow you to access this feature.
+
+'403':
+- for: ^get /user/(id/)?{
+  message: Forbidden
+- message: Forbidden.
+
+'404':
+- for: /(update|remove)-timelog/
+  message: 'No timelog matches (user: Dyh2YkFcu9uLgLFIeN1kB4Ld, start: 2026-04-26T09:00:00.000Z, end: 2026-04-26T10:30:00.000Z). Use GET /task/id/{projectId}/{taskId} (or /task/{taskOid}) to list the task''s current timelogs.'
+- message: Not found.
+
+'409':
+- for: ^post /insight/add-field/
+  message: Field `Total` already exists.
+- for: /add-field/
+  message: Field `Priority` already exists.
+- for: /rename-field/
+  message: Field `Phase` already exists.
+- for: /add-appv-cat/
+  message: Approval category `legal` already exists in this project (expected an unused `id`).
+- for: /status/
+  message: Status `value` 50 is already in use in this project (expected an unused value).
+- for: /add-timelog/
+  message: Timelog with this (user, start, end) already exists; use PUT update-timelog to modify it.
+- for: /bulk-update/
+  message: 'items[0]: Can''t complete #42: it has an open predecessor.'
+- for: ^put /task/
+  message: 'Can''t complete #42: it has an open predecessor.'
+- message: Conflict.
+
+'411':
+- message: 'Content-Length required: send the file with its size, not chunked.'
+
+'413':
+- for: /attach/
+  message: Content too large.
+- message: Content too large
+
+'416':
+- message: Range not satisfiable.
+
+'418':
+- message: Not valid JSON content
+
+'429':
+- for: /attach/ # too many uploads at once
+  message: Too many requests.
+- message: You cannot access Quire API more than 300 times in a minute. Please contact us for more quota.
+
+'502':
+- message: 'Bad gateway: failed to read the file. Retry later.'
