@@ -15,7 +15,7 @@ public class ErrorResponse {
               + "- `471`: temporarily blocked; try again later (HTTP `403`).\n"
               + "- `100`: the `Authorization` header is missing or malformed "
               + "(HTTP `403`).",
-        example = "429",
+        example = "404",
         required = true
     )
     public int getCode() {
@@ -24,7 +24,7 @@ public class ErrorResponse {
 
     @ApiModelProperty(
         value = "Human-readable error message.",
-        example = "Something went wrong.",
+        example = "Not found.",
         required = true
     )
     public String getMessage() {

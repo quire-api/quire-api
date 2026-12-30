@@ -2,6 +2,8 @@ package io.quire.api.model.field;
 
 import io.swagger.annotations.ApiModelProperty;
 
+import java.math.BigDecimal;
+
 /**
  * A conditional-format rule for a field definition.
  *
@@ -32,14 +34,14 @@ public class FieldConditionFormat {
               + "For `duration`, must be an integer number of seconds.",
         example = "100"
     )
-    public Number getFirst() { return null; }
+    public BigDecimal getFirst() { return null; }
 
     @ApiModelProperty(
         value = "(Value fields, `between`/`notBetween` only) Second operand. "
               + "For `duration`, must be an integer number of seconds.",
         example = "200"
     )
-    public Number getSecond() { return null; }
+    public BigDecimal getSecond() { return null; }
 
     @ApiModelProperty(
         value = "Palette color index. Format: two digits `[0-5][0-7]` "

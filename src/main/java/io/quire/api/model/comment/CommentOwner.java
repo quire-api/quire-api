@@ -24,4 +24,18 @@ public class CommentOwner extends NamedEntity {
         example = "https://quire.io/w/my_project/42"
     )
     public String getUrl() { return null; }
+
+    @ApiModelProperty(
+        value = "Color index for the icon of a chat channel, such as `37`. "
+              + "Omitted for a task.",
+        example = "37"
+    )
+    public String getIconColor() { return null; }
+
+    @ApiModelProperty(
+        value = "Image URL of a chat channel, empty if it has none. Omitted "
+              + "for a task.",
+        example = "https://quire.s3.amazonaws.com/oid/image.jpg"
+    )
+    public String getImage() { return null; }
 }

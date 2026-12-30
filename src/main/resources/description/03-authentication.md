@@ -214,7 +214,9 @@ https://quire.io/api/user/id/me
   "image": "https://quire.s3.amazonaws.com/oid/image.jpg",
   "iconColor": "37",
   "name": "My Name",
-  "oid": "Dyh2YkFcu9uLgLFIeN1kB4Ld"
+  "oid": "Dyh2YkFcu9uLgLFIeN1kB4Ld",
+  "locale": "en_GB",
+  "timeZone": {"offset": 480, "name": "Asia/Taipei"}
 }
 ```
 ### Revoke a Token

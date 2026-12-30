@@ -13,7 +13,7 @@ public class Subscription {
 
     @ApiModelProperty(
         value = "Subscription due/renewal timestamp in UTC (ISO 8601).",
-        example = "2038-02-22T02:06:58Z"
+        example = "2038-02-22T02:06:58.000Z"
     )
     public String getDue() { return null; }
 

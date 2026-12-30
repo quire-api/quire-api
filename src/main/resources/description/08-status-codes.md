@@ -27,7 +27,7 @@ All `4xx` and `5xx` responses share a common JSON envelope, represented by the
 [`ErrorResponse`](#definition-ErrorResponse) schema:
 
 ```json
-{ "code": 400, "message": "Invalid value for `priority`: foo (expected -1, 0, 1, or 2)." }
+{ "code": 400, "message": "Invalid value for `priority`: foo (expected -1, 0, 1, or 2 (or one of Low/Medium/High/Urgent))" }
 ```
 
 - `code` is the HTTP status code, echoed in the body — except for `402`, where it is `469`

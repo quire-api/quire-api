@@ -27,7 +27,7 @@ public class RateLimitBucket {
     @ApiModelProperty(
         value = "Unix epoch (seconds) of the next wall-clock boundary at which "
               + "the `used` counter will reset.",
-        example = "1774863600"
+        example = "1774864800"
     )
     public long getReset() { return 0; }
 }

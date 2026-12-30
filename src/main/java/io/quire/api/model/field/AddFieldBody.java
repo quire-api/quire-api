@@ -1,5 +1,6 @@
 package io.quire.api.model.field;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -160,7 +161,7 @@ public class AddFieldBody {
               + "(e.g. user OIDs when `lookupType=User`). Values are numbers.",
         example = FieldDefinition.LOOKUP_EXAMPLE
     )
-    public Map<String, Number> getLookup() { return null; }
+    public Map<String, BigDecimal> getLookup() { return null; }
 
     @ApiModelProperty(
         value = "(Optional, `lookup` only) Source type for lookup keys. Default: `User`.",

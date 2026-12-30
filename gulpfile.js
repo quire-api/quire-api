@@ -22,7 +22,7 @@ function clean() {
 // `format` or `items`, with which examples.yaml drops the generated one.
 // A property with one of these names is kept.
 // Also makes real JSON of an example like `["me"]`: swagger-core writes the one
-// of a list, an object or a `$ref` (a Number) as text. A string keeps its example.
+// of a list, an object or a `$ref` as text. A string keeps its example.
 function cleanSchema(schema) {
     if (!schema || typeof schema != 'object') return;
 
@@ -67,7 +67,7 @@ function addSamples(spec, schemasOf, setSample) {
             delete properties[property];
         }
 
-    // The sampler prefers a `$ref`, such as the one to Number, to the example beside it
+    // The sampler prefers a `$ref` to the example beside it
     for (const { properties = {} } of Object.values(reducedSchemas))
         for (const property of Object.values(properties))
             if (property.example !== undefined || property.examples) delete property.$ref;

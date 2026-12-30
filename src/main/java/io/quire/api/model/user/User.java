@@ -45,10 +45,9 @@ public class User extends IdentityX {
 
     @ApiModelProperty(
         value = "The time zone of the current user: `name`, and `offset` "
-              + "from UTC in minutes. Omitted for other users.",
-        example = "{\"offset\": 480, \"name\": \"Asia/Taipei\"}"
+              + "from UTC in minutes. Omitted for other users."
     )
-    public Map<String, Object> getTimeZone() { return null; }
+    public TimeZone getTimeZone() { return null; }
 
     // For privacy, createdAt/createdBy are not exposed.
 }

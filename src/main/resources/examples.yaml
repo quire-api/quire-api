@@ -71,8 +71,10 @@ paths:
                 oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
                 id: Highlight101
                 name: Highlight 101
-                type: Chat
+                iconColor: '37'
+                image: https://quire.s3.amazonaws.com/oid/image.jpg
                 url: https://quire.io/w/my_project?chat=Highlight101
+                type: Chat
               createdAt: '2018-12-22T02:06:58.158Z'
               createdBy:
                 oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
@@ -159,6 +161,12 @@ definitions:
         example: true
         type: # none: any value, as Swagger 2.0 has no anyOf
         x-type: boolean | integer | string
+      <<: &anyValues
+        yourField:
+          type: # none: a value can be of any type
+        sourceRef:
+          additionalProperties:
+            type:
   UpdateTaskBody:
     x-sample-without:
     - yourField
@@ -174,6 +182,7 @@ definitions:
     - removeSuccessors # has the same task as `addSuccessors`
     properties:
       peekaboo: *peekaboo
+      <<: *anyValues
   BulkUpdateTaskItem:
     x-sample-without:
     - oid # not with `id`
@@ -190,6 +199,7 @@ definitions:
     - removeSuccessors
     properties:
       peekaboo: *peekaboo
+      <<: *anyValues
   TaskRefs:
     type: array
     items:
@@ -199,25 +209,54 @@ definitions:
     x-sample-without: [project] # ignored with `global: true`
 
   # Requests and responses
-  Recurrence: &recurrence
+  Recurrence:
     # The sample is weekly: without what belongs to the other frequencies
-    x-sample-without: [byweekno, bydayno, bymonth, sincelatest]
+    x-sample-without: &notWeekly [byweekno, bydayno, bymonth, sincelatest]
     properties:
-      byweekday:
-        example: [1, 3]
-        type: # none: any value, as Swagger 2.0 has no anyOf
-        items:
-        x-type: array of integers | integer
-      byweekno:
+      <<: &recurrence
+        byweekday:
+          example: [1, 3]
+          type: # none: any value, as Swagger 2.0 has no anyOf
+          items:
+          x-type: array of integers | integer
+        byweekno:
+          type:
+          format:
+          x-type: integer | string
+      bydayno: # returned as an integer
         type:
         format:
         x-type: integer | string
-  RecurrenceX: *recurrence
+  RecurrenceX:
+    x-sample-without: *notWeekly
+    properties: *recurrence
   StorageValue:
+    type: # none: any value
     example:
       project: my_project
 
   # Responses
+  CommentOwner:
+    x-sample-without: [iconColor, image] # these are for a chat
+    properties:
+      id:
+        example: 42
+        type: # none: any value, as Swagger 2.0 has no anyOf
+        x-type: integer | string
+  RateLimit: # the limits differ, so they can't both have the sample of the bucket
+    example:
+      organization: YxjapXXRCOYxoaiCT4tT3OQm
+      plan: Professional
+      hour:
+        limit: 1250
+        used: 42
+        remaining: 1208
+        reset: 1774864800
+      minute:
+        limit: 300
+        used: 3
+        remaining: 297
+        reset: 1774862520
   FieldDefinition: &fieldDefinition
     x-sample-without:
     - multiple
@@ -242,11 +281,15 @@ definitions:
   Dashboard: *work
   Sublist: *work
   Reminder:
-    x-sample-without: [partner]
+    x-sample-without: [partner, cursor] # `cursor` is only in some lists
   Task: &taskSample
     x-sample-without:
     - yourField # stands for a custom field
     - section # not with `milestone`
+    - tasks # these are only in some lists
+    - cropped
+    - cursor
+    properties: *anyValues
   TaskWithParentInfo: *taskSample
   TaskWithProjectParentInfo: *taskSample
   TaskInfo:

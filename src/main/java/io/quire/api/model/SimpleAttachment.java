@@ -7,7 +7,7 @@ public class SimpleAttachment {
 
     @ApiModelProperty(
         value = "File name of the attachment.",
-        example = "file.txt"
+        example = "image.png"
     )
     public String getName() { return null; }
 

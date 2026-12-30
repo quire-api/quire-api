@@ -123,4 +123,21 @@ public class Task extends SimpleTask {
 		+ "the value as set.",
 		position = 90)
 	public Object getYourField() { return null; }
+
+	@ApiModelProperty(value = "The subtasks, each with its own `tasks`. Only in a list of subtasks "
+		+ "with `?depth>1`: an empty list if there are none; omitted if they weren't "
+		+ "walked, because of the depth or the plan's cap.",
+		position = 100)
+	public List<Task> getTasks() { return null; }
+
+	@ApiModelProperty(value = "`true` if the plan's cap left out siblings after this task. "
+		+ "Only in a list of subtasks with `?depth>1`; omitted otherwise.",
+		example = "true", position = 101)
+	public boolean getCropped() { return false; }
+
+	@ApiModelProperty(value = "The token of the next page, to pass as `?cursor=`. "
+		+ "Only on the last item of a page of a task list or search, "
+		+ "and only if there are more.",
+		example = "2MmYOpJH_ZLeehIjjytH1Rwr", position = 102)
+	public String getCursor() { return null; }
 }

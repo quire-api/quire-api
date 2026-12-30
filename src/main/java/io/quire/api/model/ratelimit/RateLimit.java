@@ -15,7 +15,7 @@ public class RateLimit {
               + "`Premium`, or `Enterprise`. During a trial, it is the plan "
               + "before the trial, not the trial's: a trial doesn't change "
               + "the rate limits.",
-        example = "Enterprise"
+        example = "Professional"
     )
     public String getPlan() { return null; }
 

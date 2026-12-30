@@ -119,4 +119,13 @@ public class Reminder extends StampedEntity {
         position = 99
     )
     public String getUrl() { return null; }
+
+    @ApiModelProperty(
+        value = "The token of the next page, to pass as `?cursor=`. Only on "
+              + "the last item of a page of a reminder list, and only if "
+              + "there are more.",
+        example = "iDsPd.QP_qM.hN.Trymukn8b",
+        position = 100
+    )
+    public String getCursor() { return null; }
 }

@@ -141,14 +141,14 @@ public class ProjectResource {
     public Response getProjects(
         @ApiParam(
             value = LIST_ARCHIVED,
-            example = "archived=true",
+            example = "true",
             required = false
         )
         @QueryParam("archived") boolean archived,
 
         @ApiParam(
             value = LIST_ADD_TASK,
-            example = "add-task=true",
+            example = "true",
             required = false
         )
         @QueryParam("add-task") boolean addTask
@@ -173,14 +173,14 @@ public class ProjectResource {
 
         @ApiParam(
             value = LIST_ARCHIVED,
-            example = "archived=true",
+            example = "true",
             required = false
         )
         @QueryParam("archived") boolean archived,
 
         @ApiParam(
             value = LIST_ADD_TASK,
-            example = "add-task=true",
+            example = "true",
             required = false
         )
         @QueryParam("add-task") boolean addTask
@@ -205,14 +205,14 @@ public class ProjectResource {
 
         @ApiParam(
             value = LIST_ARCHIVED,
-            example = "archived=true",
+            example = "true",
             required = false
         )
         @QueryParam("archived") boolean archived,
 
         @ApiParam(
             value = LIST_ADD_TASK,
-            example = "add-task=true",
+            example = "true",
             required = false
         )
         @QueryParam("add-task") boolean addTask
@@ -277,7 +277,7 @@ public class ProjectResource {
 
         @ApiParam(
             value = EXPORT_STATUS,
-            example = "status=active",
+            example = "active",
             required = false
         )
         @QueryParam("status") String status,
@@ -285,7 +285,7 @@ public class ProjectResource {
         @ApiParam(
             value = "Whether to merge multiple values of the same header into one column (e.g., all tags in a single column, or the IDs of a task and its ancestors).\n"
                   + "Default: `false`.",
-            example = "merge=true",
+            example = "true",
             required = false
         )
         @QueryParam("merge") boolean merge,
@@ -298,7 +298,7 @@ public class ProjectResource {
                   + "otherwise, each comment is in a column of its own. "
                   + "Comments without text (e.g., attachments only) are skipped.\n"
                   + "Default: `false`.",
-            example = "comments=true",
+            example = "true",
             required = false
         )
         @QueryParam("comments") boolean comments
@@ -323,7 +323,7 @@ public class ProjectResource {
 
         @ApiParam(
             value = EXPORT_STATUS,
-            example = "status=active",
+            example = "active",
             required = false
         )
         @QueryParam("status") String status,
@@ -331,7 +331,7 @@ public class ProjectResource {
         @ApiParam(
             value = "Whether to merge multiple values of the same header into one column (e.g., all tags in a single column, or the IDs of a task and its ancestors).\n"
                   + "Default: `false`.",
-            example = "merge=true",
+            example = "true",
             required = false
         )
         @QueryParam("merge") boolean merge,
@@ -344,7 +344,7 @@ public class ProjectResource {
                   + "otherwise, each comment is in a column of its own. "
                   + "Comments without text (e.g., attachments only) are skipped.\n"
                   + "Default: `false`.",
-            example = "comments=true",
+            example = "true",
             required = false
         )
         @QueryParam("comments") boolean comments
@@ -371,7 +371,7 @@ public class ProjectResource {
 
         @ApiParam(
             value = EXPORT_STATUS,
-            example = "status=active",
+            example = "active",
             required = false
         )
         @QueryParam("status") String status
@@ -396,7 +396,7 @@ public class ProjectResource {
 
         @ApiParam(
             value = EXPORT_STATUS,
-            example = "status=active",
+            example = "active",
             required = false
         )
         @QueryParam("status") String status
