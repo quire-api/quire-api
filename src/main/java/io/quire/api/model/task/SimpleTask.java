@@ -30,7 +30,7 @@ public class SimpleTask extends Entity {
 
     @ApiModelProperty(
         value = "Task name rendered as an HTML fragment converted from Markdown.",
-        example = "Design new <b>logo</b>",
+        example = "Design new <strong>logo</strong>",
         position = 2
     )
     public String getNameHtml() { return null; }
@@ -51,7 +51,7 @@ public class SimpleTask extends Entity {
 
     @ApiModelProperty(
         value = "Task description rendered as an HTML fragment converted from Markdown.",
-        example = "This is a <i>cool</i> task.",
+        example = "<p>This is a <em>cool</em> task.</p>",
         position = 3
     )
     public String getDescriptionHtml() { return null; }
@@ -155,7 +155,7 @@ public class SimpleTask extends Entity {
 
     @ApiModelProperty(
         value = "URL of this task on the Quire website.",
-        example = "https://quire.io/w/my_project/123",
+        example = "https://quire.io/w/my_project/12",
         position = 53
     )
     public String getUrl() { return null; }

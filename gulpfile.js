@@ -51,31 +51,35 @@ function parseExample(example, type) {
 // Gives a schema with `x-sample-without`, a list of its properties, a sample
 // without them, so it shows only what goes together. See examples.yaml.
 // Otherwise Redoc composes the sample from all properties, in the same way.
-function addSamples(swagger) {
-    const schemas = Object.entries(swagger.definitions)
+// `schemasOf` gives the schemas of the spec, `setSample` sets the one of a schema.
+function addSamples(spec, schemasOf, setSample) {
+    const schemas = Object.entries(schemasOf(spec))
         .filter(([, schema]) => schema['x-sample-without']);
 
     // Without the properties everywhere first, as a schema can be in another one
-    const reduced = structuredClone(swagger);
+    const reduced = structuredClone(spec);
+    const reducedSchemas = schemasOf(reduced);
     for (const [name, schema] of schemas)
         for (const property of schema['x-sample-without']) {
-            const { properties = {} } = reduced.definitions[name];
+            const { properties = {} } = reducedSchemas[name];
             if (!properties[property])
                 throw new Error(`x-sample-without: ${name} has no property ${property}`);
             delete properties[property];
         }
 
     // The sampler prefers a `$ref`, such as the one to Number, to the example beside it
-    for (const { properties = {} } of Object.values(reduced.definitions))
+    for (const { properties = {} } of Object.values(reducedSchemas))
         for (const property of Object.values(properties))
-            if (property.example !== undefined) delete property.$ref;
+            if (property.example !== undefined || property.examples) delete property.$ref;
 
     for (const [name, schema] of schemas) {
-        schema.example = sample(reduced.definitions[name], {}, reduced);
+        setSample(schema, sample(reducedSchemas[name], {}, reduced));
         delete schema['x-sample-without'];
     }
+}
 
-    // Swagger 2.0 has no example of a request, but `x-example` is common for it
+// Swagger 2.0 has no example of a request, but `x-example` is common for it
+function addRequestExamples(swagger) {
     for (const [path, name, operation] of operations(swagger)) {
         const example = operation['x-request-example'];
         if (!example) continue;
@@ -123,6 +127,8 @@ function toOpenapi(swagger) {
     }
     override(openapi, jsToYaml.load(
         fs.readFileSync('./src/main/resources/openapi.yaml', 'utf8')));
+    addSamples(openapi, spec => spec.components.schemas,
+        (schema, example) => { schema.examples = [example]; });
     return openapi;
 }
 
@@ -156,7 +162,9 @@ async function build() {
         fs.readFileSync('./src/main/resources/examples.yaml', 'utf8'));
     merge(swaggerMain, swaggerExamples);
     Object.values(swaggerMain.definitions).forEach(cleanSchema);
-    addSamples(swaggerMain);
+    addSamples(swaggerMain, spec => spec.definitions,
+        (schema, example) => { schema.example = example; });
+    addRequestExamples(swaggerMain);
     swaggerMain.info.version = specVersion();
 
     await writeSpec(swaggerYaml, swaggerMain, 'Swagger 2.0');

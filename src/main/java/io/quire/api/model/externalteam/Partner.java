@@ -1,7 +1,7 @@
 package io.quire.api.model.externalteam;
 
-import io.quire.api.model.SimpleIdentity;
 import io.quire.api.model.TaggingEntity;
+import io.quire.api.model.project.SimpleProject;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
@@ -24,5 +24,5 @@ public class Partner extends TaggingEntity {
         value = "The project this external team belongs to.",
         position = 99
     )
-    public SimpleIdentity getProject() { return null; }
+    public SimpleProject getProject() { return null; }
 }

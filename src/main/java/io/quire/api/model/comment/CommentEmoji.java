@@ -1,6 +1,6 @@
 package io.quire.api.model.comment;
 
-import io.quire.api.model.SimpleIdentity;
+import io.quire.api.model.task.TaskUser;
 import io.swagger.annotations.*;
 
 import java.util.List;
@@ -18,8 +18,8 @@ public class CommentEmoji {
     public String getEmoji() { return null; }
 
     @ApiModelProperty(
-        value = "Users who reacted with this emoji.",
+        value = "Users who reacted with this emoji, each as `{oid, id, name}`.",
         position = 1
     )
-    public List<SimpleIdentity> getUsers() { return null; }
+    public List<TaskUser> getUsers() { return null; }
 }

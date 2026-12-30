@@ -83,6 +83,19 @@ public class ProjectResource {
         "Returns a CSV string containing the project, tasks, and related data. "
       + "Columns are separated by `,`, or by `;` if the user's locale uses a "
       + "decimal comma (e.g. `de`, `fr`).\n\n"
+      + "By default, as in the sample response, each level of the task tree "
+      + "has an ID column of its own, and so does each value of a field with "
+      + "several, such as the assignees. With `merge=true`, they share one "
+      + "column, and the ID of a subtask follows those of its ancestors:\n\n"
+      + "```csv\n"
+      + "\"ID\",Name,Status,Started,Completed,Priority,Start,Due,Duration,"
+      + "Estimate,Time log,Variation,Assignee,Tag,Successors,Created,"
+      + "Created by,Description\n"
+      + "#6,Design new logo,To-do,,,High,\"Dec 22, 2026\",\"Dec 25, 2026\","
+      + "=H2 - G2,2:00:00,,,,,,\"Dec 30, 2026\",John,This is cool\n"
+      + "\"#6, #7\",Collect ideas,To-do,,,Medium,,,,,,,,,,"
+      + "\"Dec 30, 2026\",John,\n"
+      + "```\n\n"
       + EXPORT_TERMS;
 
     private static final String EXPORT_JSON_NOTES =
@@ -270,7 +283,7 @@ public class ProjectResource {
         @QueryParam("status") String status,
 
         @ApiParam(
-            value = "Whether to merge multiple values of the same header into one column (e.g., all tags in a single column).\n"
+            value = "Whether to merge multiple values of the same header into one column (e.g., all tags in a single column, or the IDs of a task and its ancestors).\n"
                   + "Default: `false`.",
             example = "merge=true",
             required = false
@@ -316,7 +329,7 @@ public class ProjectResource {
         @QueryParam("status") String status,
 
         @ApiParam(
-            value = "Whether to merge multiple values of the same header into one column (e.g., all tags in a single column).\n"
+            value = "Whether to merge multiple values of the same header into one column (e.g., all tags in a single column, or the IDs of a task and its ancestors).\n"
                   + "Default: `false`.",
             example = "merge=true",
             required = false

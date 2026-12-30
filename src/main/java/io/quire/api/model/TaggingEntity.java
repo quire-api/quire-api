@@ -1,5 +1,6 @@
 package io.quire.api.model;
 
+import io.quire.api.model.project.SimpleProject;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
@@ -23,5 +24,5 @@ public class TaggingEntity extends StampedEntity {
         value = "The project this tag belongs to.",
         position = 99
     )
-    public SimpleIdentity getProject() { return null; }
+    public SimpleProject getProject() { return null; }
 }

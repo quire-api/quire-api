@@ -3,6 +3,7 @@ package io.quire.api.model.project;
 import io.quire.api.model.*;
 import io.quire.api.model.approval.AppvCat;
 import io.quire.api.model.field.FieldDefinition;
+import io.quire.api.model.organization.SimpleOrganization;
 import io.swagger.annotations.*;
 
 import java.util.List;
@@ -43,7 +44,7 @@ public class Project extends Identity {
     @ApiModelProperty(
         value = "Organization this project belongs to."
     )
-    public SimpleIdentity getOrganization() { return null; }
+    public SimpleOrganization getOrganization() { return null; }
 
     @ApiModelProperty(
         value = "Total number of tasks in this project.",

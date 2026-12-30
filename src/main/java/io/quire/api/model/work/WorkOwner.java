@@ -12,8 +12,20 @@ public class WorkOwner extends SimpleIdentity {
     public String getType() { return null; }
 
     @ApiModelProperty(
+        value = "Display name of this owner.",
+        example = "My Project"
+    )
+    public String getName() { return null; }
+
+    @ApiModelProperty(
+        value = "ID of this owner.",
+        example = "my_project"
+    )
+    public String getId() { return null; }
+
+    @ApiModelProperty(
         value = "URL of this owner on the Quire website.",
-        example = "https://quire.io/w/prj_id"
+        example = "https://quire.io/w/my_project"
     )
     public String getUrl() { return null; }
 }

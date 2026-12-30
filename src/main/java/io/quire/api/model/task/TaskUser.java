@@ -7,7 +7,7 @@ import io.swagger.annotations.*;
  * A user as task responses give it: {@code {oid, id, name}}, e.g. in
  * {@code assignees} and {@code createdBy}.
  */
-@ApiModel(description = "A user as a task gives it: `{oid, id, name}`.")
+@ApiModel(description = "A user in the short form: `{oid, id, name}`.")
 public class TaskUser extends SimpleEntityWithId {
 
     @ApiModelProperty(

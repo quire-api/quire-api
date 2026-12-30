@@ -215,6 +215,18 @@ components:
               description: What `host` is.
 
     # Notifications
+    OrganizationRef:
+      type: object
+      description: An organization as `{oid, id}`.
+      properties:
+        oid:
+          type: string
+          description: Object identifier (OID), a UUID-like unique string.
+          examples: [Dyh2YkFcu9uLgLFIeN1kB4Ld]
+        id:
+          type: string
+          description: Organization ID.
+          examples: [my_organization]
     WebhookTaskNotification:
       type: object
       required: &notificationRequired [type, token, secret, data]
@@ -233,12 +245,12 @@ components:
             type: string
             description: The `channel` of the follower `app|team|channel` or `app|/path|channel`, if any.
             examples: [channel1]
-          projectSummary:
-            description: The project where it happened, if any.
-            $ref: '#/components/schemas/SimpleEntityWithId'
           organizationSummary:
             description: The organization where it happened, if any.
-            $ref: '#/components/schemas/SimpleEntityWithId'
+            $ref: '#/components/schemas/OrganizationRef'
+        projectSummary: &projectSummary
+          description: The project where it happened, if any.
+          $ref: '#/components/schemas/ProjectRef'
         data:
           $ref: '#/components/schemas/WebhookTaskActivity'
     WebhookProjectNotification:
@@ -246,6 +258,7 @@ components:
       required: *notificationRequired
       properties:
         <<: *notification
+        projectSummary: *projectSummary
         data:
           $ref: '#/components/schemas/WebhookProjectActivity'
     WebhookOrganizationNotification:
@@ -256,6 +269,8 @@ components:
         data:
           $ref: '#/components/schemas/WebhookOrganizationActivity'
     WebhookTaskActivity:
+      # The sample sets a due date: without what belongs to the other types
+      x-sample-without: [status, previousStatus, taskSummaries]
       type: object
       required: &activityRequired [type, when, what, user, message, text, url]
       properties:
@@ -277,10 +292,9 @@ components:
           text: &activityText
             type: string
             description: What happened, in plain text.
-          url:
+          url: &activityUrl
             type: [string, 'null']
             description: Where to see it on Quire, as a path relative to `https://quire.io`, or `null` if there is no such page.
-            examples: [/w/MyProjects/101]
           value: &activityValue
             description: |-
               Details, depending on `type`. Omitted if there are none.
@@ -296,20 +310,24 @@ components:
           examples: [9]
         message:
           <<: *activityMessage
-          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> set due date May 25, 2026 to <a href="https://quire.io/w/MyProjects/101">Design new <strong>logo</strong></a>']
+          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> set due date May 10, 2026 to <a href="https://quire.io/w/my_project/12">Design new <strong>logo</strong></a>']
         text:
           <<: *activityText
-          examples: ['John Doe set due date May 25, 2026 to Design new logo']
+          examples: ['John Doe set due date May 10, 2026 to Design new logo']
+        url:
+          <<: *activityUrl
+          examples: [/w/my_project/12]
         value:
           <<: *activityValue
-          examples: ['2026-05-25']
+          examples: ['2026-05-10']
         what:
           description: The task, without the values of formula fields. If it can't be loaded, only its `oid`, `id`, `name` and `otype`, or its `oid` alone.
           $ref: '#/components/schemas/TaskWithParentInfo'
-        due: &due
-          type: string
-          description: The start or due date that was set, in the user's locale and time zone.
-          examples: ['May 25, 2026']
+        due:
+          <<: &due
+            type: string
+            description: The start or due date that was set, in the user's locale and time zone.
+          examples: ['May 10, 2026']
         status:
           type: integer
           description: The new status, for the types `5`, `6` and `11`.
@@ -333,17 +351,22 @@ components:
           examples: [120]
         message:
           <<: *activityMessage
-          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> set due date May 25, 2026 to <a href="https://quire.io/w/my_project">My Project</a>']
+          examples: ['<a href="https://quire.io/u/john_doe">John Doe</a> set due date May 25, 2024 to <a href="https://quire.io/w/my_project">My Project</a>']
         text:
           <<: *activityText
-          examples: ['John Doe set due date May 25, 2026 to My Project']
+          examples: ['John Doe set due date May 25, 2024 to My Project']
+        url:
+          <<: *activityUrl
+          examples: [/w/my_project]
         value:
           <<: *activityValue
-          examples: ['2026-05-25']
+          examples: ['2024-05-25']
         what:
           description: The project.
           $ref: '#/components/schemas/Project'
-        due: *due
+        due:
+          <<: *due
+          examples: ['May 25, 2024']
     WebhookOrganizationActivity:
       type: object
       required: *activityRequired
@@ -359,6 +382,9 @@ components:
         text:
           <<: *activityText
           examples: ['John Doe added John to My Organization']
+        url:
+          <<: *activityUrl
+          examples: [/c/my_organization]
         value:
           <<: *activityValue
           examples: [{oid: iDsPd.QP_qM.hN.Trymukn8b, id: john, name: John, url: https://quire.io/u/john}]

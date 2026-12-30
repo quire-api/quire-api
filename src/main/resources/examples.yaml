@@ -11,33 +11,19 @@
 # `x-request-example` for the request, `examples` of the status for the response.
 paths:
   '/project/export-csv/id/{id}':
-    get:
+    get: &exportCsv
       produces:
         - text/csv
       responses:
         '200':
           examples:
             text/csv: |
-              "ID",Name,Status,Started,Completed,Priority,Start,Due,Assignee,Tag,Created,Created by,Description
-              #6,Task A,In Progress,"Mar 8, 2022",,Medium,,"Mar 8, 2022",,,"Mar 7, 2022",John,
-              "#6, #8",Task A1,To-Do,"Jan 24, 2022",,Urgent,,,,,"Mar 7, 2022",John,
-              #7,Task B,In Progress,"Jan 24, 2022",,Urgent,,"Mar 4, 2022",,,"Mar 7, 2022",John,
-              "#7, #9",Task B1,In Progress,"Jan 24, 2022",,Medium,,,,,"Mar 7, 2022",John,
-              "#7, #4",Task B2,In Progress,"Mar 2, 2022",,Medium,,"Mar 8, 2022",,,"Mar 2, 2022",John,
+              "ID","ID",Name,Status,Started,Completed,Priority,Start,Due,Duration,Estimate,Time log,Variation,Assignee,Tag,Successors,Created,Created by,Description
+              #6,,Design new logo,To-do,,,High,"Dec 22, 2026","Dec 25, 2026",=I2 - H2,2:00:00,,,,,,"Dec 30, 2026",John,This is cool
+              ,#7,Collect ideas,To-do,,,Medium,,,,,,,,,,"Dec 30, 2026",John,
+              ,#8,Draw drafts,To-do,,,Medium,,,,,,,,,,"Dec 30, 2026",John,
   '/project/export-csv/{oid}':
-    get:
-      produces:
-        - text/csv
-      responses:
-        '200':
-          examples:
-            text/csv: |
-              "ID",Name,Status,Started,Completed,Priority,Start,Due,Assignee,Tag,Created,Created by,Description
-              #6,Task A,In Progress,"Mar 8, 2022",,Medium,,"Mar 8, 2022",,,"Mar 7, 2022",John,
-              "#6, #8",Task A1,To-Do,"Jan 24, 2022",,Urgent,,,,,"Mar 7, 2022",John,
-              #7,Task B,In Progress,"Jan 24, 2022",,Urgent,,"Mar 4, 2022",,,"Mar 7, 2022",John,
-              "#7, #9",Task B1,In Progress,"Jan 24, 2022",,Medium,,,,,"Mar 7, 2022",John,
-              "#7, #4",Task B2,In Progress,"Mar 2, 2022",,Medium,,"Mar 8, 2022",,,"Mar 2, 2022",John,
+    get: *exportCsv
   # An insight has only formula and lookup fields, unlike a project
   '/insight/add-field/id/{ownerType}/{ownerId}/{insightId}':
     post: &addInsightField
@@ -69,6 +55,42 @@ paths:
     put: *insightFieldResponse
   '/insight/move-field/{oid}':
     put: *insightFieldResponse
+  # The sample of a comment is one on a task
+  '/comment/chat/id/{projectId}/{chatId}':
+    post: &addChatComment
+      responses:
+        '200':
+          examples:
+            application/json: &chatComment
+              oid: iDsPd.QP_qM.hN.Trymukn8b
+              description: It is *cool*!
+              descriptionText: It is cool!
+              descriptionHtml: <p>It is <em>cool</em>!</p>
+              url: https://quire.io/w/my_project?chat=Highlight101#comment-iDsPd.QP_qM.hN.Trymukn8b
+              owner:
+                oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
+                id: Highlight101
+                name: Highlight 101
+                type: Chat
+                url: https://quire.io/w/my_project?chat=Highlight101
+              createdAt: '2018-12-22T02:06:58.158Z'
+              createdBy:
+                oid: Dyh2YkFcu9uLgLFIeN1kB4Ld
+                id: john_doe
+                name: John Doe
+                iconColor: '37'
+                image: https://quire.s3.amazonaws.com/oid/image.jpg
+                url: https://quire.io/u/john_doe
+  '/comment/chat/{chatOid}':
+    post: *addChatComment
+  '/comment/list/chat/id/{projectId}/{chatId}':
+    get: &listChatComments
+      responses:
+        '200':
+          examples:
+            application/json: [*chatComment]
+  '/comment/list/chat/{chatOid}':
+    get: *listChatComments
 security: # every operation needs an access token
 - OAuth2: []
 definitions:

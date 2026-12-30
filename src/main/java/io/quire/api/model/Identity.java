@@ -31,7 +31,7 @@ public class Identity extends SimpleIdentity {
 
     @ApiModelProperty(
         value = "Description rendered as an HTML fragment converted from Markdown.",
-        example = "This is <i>cool</i>!"
+        example = "<p>This is <em>cool</em>!</p>"
     )
     public String getDescriptionHtml() { return null; }
 

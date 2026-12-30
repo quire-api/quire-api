@@ -29,7 +29,7 @@ public class Comment extends StampedEntity {
 
     @ApiModelProperty(
         value = "Comment content rendered as an HTML fragment converted from Markdown.",
-        example = "It is <i>cool</i>!",
+        example = "<p>It is <em>cool</em>!</p>",
         position = 1
     )
     public String getDescriptionHtml() { return null; }
@@ -77,6 +77,7 @@ public class Comment extends StampedEntity {
 
     @ApiModelProperty(
         value = "URL of this comment on the Quire website.",
+        example = "https://quire.io/w/my_project/42#comment-iDsPd.QP_qM.hN.Trymukn8b",
         position = 50
     )
     public String getUrl() { return null; }

@@ -11,7 +11,7 @@ public class Insight extends Work {
     @Override
     @ApiModelProperty(
         value = "URL of this insight view on the Quire website.",
-        example = "https://quire.io/w/my_project?insight=View101"
+        example = "https://quire.io/w/my_project?insight=Highlight101"
     )
     public String getUrl() { return null; }
 

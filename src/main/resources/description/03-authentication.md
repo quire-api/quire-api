@@ -210,7 +210,7 @@ https://quire.io/api/user/id/me
   "nameText": "My Name",
   "nameHtml": "My Name",
   "descriptionText": "This is cool!",
-  "descriptionHtml": "This is <i>cool</i>!",
+  "descriptionHtml": "<p>This is <em>cool</em>!</p>",
   "image": "https://quire.s3.amazonaws.com/oid/image.jpg",
   "iconColor": "37",
   "name": "My Name",

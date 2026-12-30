@@ -772,7 +772,14 @@ public class TaskResource {
       + "    \"end\": \"2026-04-26T10:30:00.000Z\",\n"
       + "    \"billable\": true,\n"
       + "    \"note\": \"Pair-programming session\",\n"
-      + "    \"user\": { \"oid\": \"u-123\", \"name\": \"John Doe\" }\n"
+      + "    \"user\": {\n"
+      + "      \"oid\": \"Dyh2YkFcu9uLgLFIeN1kB4Ld\",\n"
+      + "      \"id\": \"john_doe\",\n"
+      + "      \"name\": \"John Doe\",\n"
+      + "      \"iconColor\": \"37\",\n"
+      + "      \"image\": \"https://quire.s3.amazonaws.com/oid/image.jpg\",\n"
+      + "      \"url\": \"https://quire.io/u/john_doe\"\n"
+      + "    }\n"
       + "  }\n"
       + "]\n"
       + "```";
@@ -798,7 +805,14 @@ public class TaskResource {
       + "    \"end\": \"2026-04-26T10:45:00.000Z\",\n"
       + "    \"billable\": true,\n"
       + "    \"note\": \"Updated note\",\n"
-      + "    \"user\": { \"oid\": \"u-123\", \"name\": \"John Doe\" }\n"
+      + "    \"user\": {\n"
+      + "      \"oid\": \"Dyh2YkFcu9uLgLFIeN1kB4Ld\",\n"
+      + "      \"id\": \"john_doe\",\n"
+      + "      \"name\": \"John Doe\",\n"
+      + "      \"iconColor\": \"37\",\n"
+      + "      \"image\": \"https://quire.s3.amazonaws.com/oid/image.jpg\",\n"
+      + "      \"url\": \"https://quire.io/u/john_doe\"\n"
+      + "    }\n"
       + "  }\n"
       + "]\n"
       + "```";
@@ -2218,12 +2232,12 @@ public class TaskResource {
     @ApiOperation(
         value = "Add a time log to a task by ID.",
         notes = TIMELOG_ADD_NOTES,
-        response = Timelog.class,
+        response = TimelogX.class,
         responseContainer = "List"
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — task's full timelogs array.",
-            response = Timelog.class, responseContainer = "List"),
+            response = TimelogX.class, responseContainer = "List"),
         @ApiResponse(code = 400, message = TIMELOG_ADD_400,
             response = ErrorResponse.class),
         @ApiResponse(code = 403, message = TIMELOG_403,
@@ -2251,12 +2265,12 @@ public class TaskResource {
         notes = TIMELOG_ADD_NOTES + "\n\n"
               + "See also the by-ID form "
               + "`POST /task/add-timelog/id/{projectId}/{taskId}`.",
-        response = Timelog.class,
+        response = TimelogX.class,
         responseContainer = "List"
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — task's full timelogs array.",
-            response = Timelog.class, responseContainer = "List"),
+            response = TimelogX.class, responseContainer = "List"),
         @ApiResponse(code = 400, message = TIMELOG_ADD_400,
             response = ErrorResponse.class),
         @ApiResponse(code = 403, message = TIMELOG_403,
@@ -2280,12 +2294,12 @@ public class TaskResource {
     @ApiOperation(
         value = "Update an existing time log on a task by ID.",
         notes = TIMELOG_UPDATE_NOTES,
-        response = Timelog.class,
+        response = TimelogX.class,
         responseContainer = "List"
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — task's full timelogs array.",
-            response = Timelog.class, responseContainer = "List"),
+            response = TimelogX.class, responseContainer = "List"),
         @ApiResponse(code = 400, message = TIMELOG_UPDATE_400),
         @ApiResponse(code = 403, message = TIMELOG_403),
         @ApiResponse(code = 404, message = "Not Found — no log matches the "
@@ -2325,12 +2339,12 @@ public class TaskResource {
         notes = TIMELOG_UPDATE_NOTES + "\n\n"
               + "See also the by-ID form "
               + "`PUT /task/update-timelog/id/{projectId}/{taskId}`.",
-        response = Timelog.class,
+        response = TimelogX.class,
         responseContainer = "List"
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — task's full timelogs array.",
-            response = Timelog.class, responseContainer = "List"),
+            response = TimelogX.class, responseContainer = "List"),
         @ApiResponse(code = 400, message = TIMELOG_UPDATE_400),
         @ApiResponse(code = 403, message = TIMELOG_403),
         @ApiResponse(code = 404, message = "Not Found — no log matches the "
@@ -2366,13 +2380,13 @@ public class TaskResource {
     @ApiOperation(
         value = "Remove a time log from a task by ID.",
         notes = TIMELOG_REMOVE_NOTES,
-        response = Timelog.class,
+        response = TimelogX.class,
         responseContainer = "List"
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — task's remaining timelogs "
               + "array (empty when none remain).",
-            response = Timelog.class, responseContainer = "List"),
+            response = TimelogX.class, responseContainer = "List"),
         @ApiResponse(code = 400, message = TIMELOG_REMOVE_400),
         @ApiResponse(code = 204, message = "No Content — the task doesn't "
               + "exist, or has been deleted; nothing is changed."),
@@ -2411,13 +2425,13 @@ public class TaskResource {
         notes = TIMELOG_REMOVE_NOTES + "\n\n"
               + "See also the by-ID form "
               + "`DELETE /task/remove-timelog/id/{projectId}/{taskId}`.",
-        response = Timelog.class,
+        response = TimelogX.class,
         responseContainer = "List"
     )
     @ApiResponses({
         @ApiResponse(code = 200, message = "OK — task's remaining timelogs "
               + "array (empty when none remain).",
-            response = Timelog.class, responseContainer = "List"),
+            response = TimelogX.class, responseContainer = "List"),
         @ApiResponse(code = 400, message = TIMELOG_REMOVE_400),
         @ApiResponse(code = 204, message = "No Content — the task doesn't "
               + "exist, or has been deleted; nothing is changed."),

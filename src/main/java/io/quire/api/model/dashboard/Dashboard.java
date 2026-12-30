@@ -8,7 +8,7 @@ public class Dashboard extends Work {
     @Override
     @ApiModelProperty(
         value = "URL of this dashboard on the Quire website.",
-        example = "https://quire.io/w/my_project?dashboard=Board101"
+        example = "https://quire.io/w/my_project?dashboard=Highlight101"
     )
     public String getUrl() { return null; }
 
