@@ -118,6 +118,7 @@
     const menu = root.querySelector('.menu-content > :not([role="search"])');
     const show = () => {
       const active = menu.querySelector('label.active');
+      menu.querySelector('ul').toggleAttribute('data-active', !!active); // for page.css
       if (active) active.scrollIntoView({ block: 'nearest' });
     };
     new MutationObserver(show).observe(menu, { subtree: true, attributes: true, attributeFilter: ['class'] });

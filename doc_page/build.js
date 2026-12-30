@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const cheerio = require('cheerio');
 const React = require('react');
 const { renderToString } = require('react-dom/server');
 const { ServerStyleSheet } = require('styled-components');
@@ -13,6 +14,7 @@ const { createStore, AppStore } = require('redoc');
 const esbuild = require('esbuild');
 const App = require('./app.js');
 const useSearch = require('./search.js');
+const marksOf = require('./marks.js');
 const options = require('./redoc.config.js');
 
 const METHODS = ['post', 'get', 'put', 'delete'];
@@ -190,7 +192,7 @@ module.exports = async function buildPage(spec, guidesDir, outDir) {
     const lost = Object.entries(oldLinks).filter(([, to]) => !ids.has(to.replace(/&/g, '&amp;')));
     if (lost.length) throw new Error(`Links to places that aren't in the API reference: ${lost.map(l => l.join(' -> ')).join(', ')}`);
 
-    const content = html
+    const content = withMarks(html)
         // Lets page.css tell a `##` section of the guides from a `#` one
         .replace(/ data-section-id="section\/[^"/]+\/[^"]+"/g, '$& data-level="2"')
         .replace(LOGO, 'data:,');
@@ -216,6 +218,19 @@ module.exports = async function buildPage(spec, guidesDir, outDir) {
     console.log(`API reference: ${operations.length} operations, ${Object.keys(oldLinks).length} old links, objects: ${objects.join(', ')}`);
     if (unused.length) console.log(`Used by nothing, so their old links open the top of the page: ${unused.join(', ')}`);
 };
+
+// Adds the marks that page.css needs, and leaves everything else in the HTML as it is
+function withMarks(html) {
+    const $ = cheerio.load(html, { withStartIndices: true });
+    const marks = [...marksOf(selector => $(selector).get())].sort(([a], [b]) => a.startIndex - b.startIndex);
+    let done = 0, marked = '';
+    for (const [{ startIndex, name }, names] of marks) {
+        const end = startIndex + 1 + name.length; // after "<div"
+        marked += html.slice(done, end) + ` data-is="${names}"`;
+        done = end;
+    }
+    return marked + html.slice(done);
+}
 
 // The files of a bundle for the browser, which has the same libraries as this build
 function bundle(entry, settings) {

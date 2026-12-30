@@ -17,7 +17,7 @@ The Quire API project compiles annotated source and documentation into a browsab
 
 - [Redoc](https://github.com/Redocly/redoc) 2.5 makes the page from the OpenAPI spec. `doc_page/` has what is ours: the build script, the header, the styles and the search.
 
-The styles depend on how Redoc nests its elements, so its version is exact in `package.json`. After an update, compare the page before and after: the parts to check first are marked `[structure]` in `doc_page/page.css`.
+The styles depend on how Redoc nests its elements, so its version is exact in `package.json`. After an update, compare the page before and after: the parts to check first are marked `[structure]` in `doc_page/page.css` and `doc_page/marks.js`.
 
 ## Prerequisites
 
