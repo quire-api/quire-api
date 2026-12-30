@@ -1,5 +1,20 @@
 # Changelog
 
+## Dec 30, 2026
+
+- **Breaking: approval category `claimers` and `approvers`:** on [add](https://quire.io/dev/api/#operation--project-add-appv-cat--oid--post) and [update](https://quire.io/dev/api/#operation--project-update-appv-cat--oid---catId--put), one who isn't a user, or isn't a member of the project or of one of its external teams, returns `400` and nothing is saved. Add used to store such an entry, and update to drop it, which could leave `[]`: admins only. Each user can now also be an ID, email or `"me"`, not only an OID.
+- **Breaking: uploading a file:** an upload to a [task](https://quire.io/dev/api/#operation--task-attach--taskOid---filename--post) or a [comment](https://quire.io/dev/api/#operation--comment-attach--commentOid---filename--post) needs a `Content-Length`: a chunked one returns `411`. At most 4 uploads with the same access token run at once; another one returns `429`. In return, a file can be as large as your plan allows, up to 5 GB (one over 2 MB used to return `413`), and take up to 30 minutes (then `408`).
+- **Breaking: transferring tasks:** [`transfer`](https://quire.io/dev/api/#operation--task-transfer--oid--put) and [`bulk-transfer`](https://quire.io/dev/api/#operation--task-bulk-transfer--sourceProjectOid--put) return `403`, and move nothing, if a task or a subtask has content that you can't read and that moving would expose or lose.
+- **Breaking: a subtask's `partner`:** a subtask of an external team's task belongs to the same team. [Updating](https://quire.io/dev/api/#operation--task--oid--put) it to another team returns `400` (was accepted); creating it with its parent's team is accepted (was `400`).
+- **`peekaboo` on a hidden task:** [updating](https://quire.io/dev/api/#definition-UpdateTaskBody) it changes when the task shows again (`true`: never); it was ignored. A subtask can't show again before its hidden parent: `400`.
+- **Apps without *Manage tasks*:** an app can [change the text of a comment](https://quire.io/dev/api/#operation--comment--commentOid--put) it posted for the same user with `asUser`, and remove its own follower (both were `403`), but no longer remove or mute another app's follower.
+- **Custom field values:** `null` clears a Date or Duration field (was `400`). A Hyperlink or Email value is cut at 600 characters, and a Text at 65,536.
+- **OpenAPI 3.1 spec:** [openapi.yaml](https://quire.io/dev/api/openapi.yaml) describes the API and the [webhook](https://quire.io/dev/api/#webhook) payloads.
+- **Swagger 2.0 spec:** [swagger.yaml](https://quire.io/dev/api/swagger.yaml) is now valid. **If you generate code from it**, expect changes: some types are renamed or more exact (e.g. `TimelogX` for the time log endpoints, `SimpleProject`; `Number` and `Recurring` are gone), a field's `ndecimal` is corrected to `nDecimal`, and fields that can be null are marked with `x-nullable`. The version of both specs goes up when they change.
+- **Client libraries:** [how to call the API](https://quire.io/dev/api/#client-libraries) with our TypeScript package, `@quire-io/api-client`, or with a client generated from the spec.
+- **New look of the API reference:** with a search that also finds fields, and copy buttons.
+- **Doc corrections** (behavior unchanged): a [webhook notification](https://quire.io/dev/api/#notification-events)'s `url` is a path relative to `https://quire.io`, or `null`, and its `value` is a string when a start or due date is set.
+
 ## Dec 16, 2026
 
 - **Revoke a token:** [`POST /oauth/revoke`](https://quire.io/dev/api/#revoke-a-token) (RFC 7009) revokes a refresh token, and with it your app's authorization for the user, or a single access token.
