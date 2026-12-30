@@ -1,0 +1,587 @@
+/* The page below the header; header.css has the header.
+   The site's app.css is in a layer (see page.html), so everything here wins over it. */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(inter-latin.woff2) format('woff2');
+}
+body {
+  margin: 0;
+  padding-top: 64px;
+  font: 400 14px/21px Inter, -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  color: rgb(24, 29, 37);
+  background: #fff;
+}
+
+/* What Redoc's theme options can't do. The values are the computed styles of the Spectacle page.
+   No selector uses a generated class name (sc-..., or one like "kNjBFu"): only ids, data attributes,
+   roles, element names, and the class names Redoc writes itself. Selectors that depend on how Redoc
+   nests its elements are marked with [structure]: check them first after an update of Redoc.
+   data-is comes from marks.js, instead of a :has(), which makes Safari very slow on this page. */
+#redoc {
+  --green: rgb(5, 132, 62);
+  --text: rgb(24, 29, 37);
+  --text-2: rgba(24, 29, 37, 0.8);
+  --text-3: rgba(24, 29, 37, 0.6);
+  --heading: rgba(0, 0, 0, 0.8);
+  --line: rgba(0, 0, 0, 0.08);
+  --mono: Consolas, "Liberation Mono", Courier, monospace;
+}
+
+/* What app.css would add here, as Redoc doesn't set it: a space around code, and no outline on focus */
+#redoc code::before, #redoc code::after { content: none; }
+#redoc :is(a, button, [role="tab"]):focus-visible { outline: 2px solid var(--green); }
+
+/* ---- Sidebar */
+/* !important, as Redoc sets these as inline styles from scrollYOffset */
+#redoc .menu-content { top: 64px !important; height: calc(100vh - 64px) !important; border: 0; }
+#redoc .menu-content li[data-item-id^="group/"] { margin: 0; }
+#redoc .menu-content label.-depth0 { opacity: 1; }
+#redoc .menu-content > div > ul { padding: 0 15.2px 30.4px 22.8px; }
+#redoc .menu-content > div > ul::before { content: "Topics"; display: block; }
+#redoc .menu-content > div > ul::before,
+#redoc .menu-content label.-depth0 {
+  margin: 19px 0 9.88px;
+  padding: 0;
+  font-size: 13.68px;
+  font-weight: 700;
+  line-height: 19.152px;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+#redoc .menu-content label { background: none; }
+#redoc .menu-content > div > ul label.-depth0 { margin-top: 30.4px; }
+#redoc .menu-content label.-depth0 { cursor: default; }
+#redoc .menu-content label.-depth1,
+#redoc .menu-content label.-depth2 {
+  margin: 0 0 7.6px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 21px;
+  text-transform: capitalize;
+  color: var(--text-2);
+  transition: color 0.4s;
+}
+#redoc .menu-content label:hover { color: var(--text); }
+#redoc .menu-content label.active { color: var(--green); }
+#redoc .menu-content label > span:last-of-type { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* At the top of the page Redoc has no active entry; the Spectacle page has the first one */
+#redoc .menu-content > div > ul:not([data-active]) > li:first-child > label { color: var(--green); }
+#redoc .menu-content label svg,
+#redoc .menu-content .operation-type { display: none; }
+#redoc .menu-content li li li,
+#redoc .menu-content li[data-item-id^="section/"] li { margin-left: 11.4px; }
+#redoc .menu-content li[aria-expanded="true"]:not([data-item-id^="group/"])[data-is~="parent"] { margin-bottom: 22.8px; }
+/* "API docs by Redocly", whose logo comes from a CDN */
+#redoc .menu-content [data-is~="redocly"] { display: none; }
+
+/* ---- Search, which stays above the sidebar's list while that scrolls. [structure] */
+#redoc .menu-content > [role="search"] { position: relative; flex: none; padding: 16px 22.8px 8px; }
+#redoc .search-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  padding: 0 26px 0 24px;
+  border: 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 0;
+  font: 400 15px/21px Inter, sans-serif;
+  color: rgba(0, 0, 0, 0.9);
+  background: none;
+}
+#redoc .search-input::placeholder { opacity: 1; color: var(--text-3); }
+#redoc .search-input:hover { border-color: rgba(0, 0, 0, 0.42); }
+#redoc .search-input:focus { border-color: var(--green); box-shadow: 0 1px var(--green); }
+#redoc .search-icon { position: absolute; top: 27px; left: 22.8px; width: 14px; height: 14px; }
+#redoc .search-icon path { fill: rgba(0, 0, 0, 0.9); }
+#redoc [role="search"] > i { top: 16px; right: 22.8px; width: 22px; margin: 0; font-size: 18px; line-height: 36px; text-align: right; color: rgba(0, 0, 0, 0.42); }
+#redoc [role="search"] > i:hover { color: rgba(0, 0, 0, 0.58); }
+/* The results: a list of its own, at most 60% of the window, with the sidebar's list below it */
+#redoc [role="search"] > div:not([data-role]) { max-height: 60vh; margin: 0 -22.8px; border-bottom: 1px solid var(--line); }
+#redoc [data-role="search:results"] { min-height: 0; max-height: none; margin: 0; padding: 5px 22.8px; border: 0; font-size: 14px; background: #fff; }
+#redoc div[data-role="search:results"] { margin: 0 -22.8px; padding: 24px 22.8px; border-bottom: 1px solid var(--line); line-height: 21px; text-align: center; color: rgba(0, 0, 0, 0.42); }
+#redoc [data-role="search:results"] li { margin: 0 !important; border-radius: 4px; }
+#redoc .menu-content [data-role="search:results"] li label { display: flex; gap: 8px; margin: 0; padding: 12px 18px; border-radius: 4px; text-transform: none; line-height: 20px; }
+#redoc .menu-content [data-role="search:results"] li label:is(:hover, .active) { background: #f8f8f8; }
+#redoc .menu-content [data-role="search:results"] li label.active { color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+#redoc [data-role="search:results"] :is(li, span):focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+#redoc [data-role="search:results"] label > span:last-of-type { display: block; flex: 1; min-width: 0; width: auto; white-space: normal; overflow: visible; overflow-wrap: break-word; }
+#redoc [data-role="search:results"] label > .operation-type:not(.badge) {
+  display: block;
+  flex: none;
+  width: 30px;
+  height: 14px;
+  margin: 3px 0 0;
+  padding: 0;
+  border-radius: 3px;
+  font: 700 9px/14px Inter, sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--green);
+}
+#redoc mark { border-radius: 2px; color: inherit; background: rgba(5, 132, 62, 0.2); }
+#redoc :is(pre, .redoc-json) mark { background: rgba(80, 200, 130, 0.45); }
+
+/* ---- Title, and the box at its right, which build.js puts in the description */
+#redoc .api-info { padding-top: 32.68px; padding-bottom: 30.4px; }
+#redoc .api-info h1 { margin: 0; font-size: 26px; font-weight: 700; line-height: 36.4px; color: var(--text); }
+#redoc .api-info h1 span { display: none; }
+#redoc .api-endpoint { color: rgb(245, 245, 245); }
+#redoc .api-info [data-role="redoc-description"] { position: static; }
+@media (min-width: 1024px) {
+  #redoc .api-info { position: relative; }
+  #redoc .api-endpoint { position: absolute; top: 98.5px; left: calc(100% + 34.2px); width: calc(100% - 68.4px); }
+}
+@media (max-width: 1023px) { #redoc .api-endpoint { display: none; } }
+#redoc .api-endpoint h5 { margin: 0 0 7.6px; font-size: 15.2px; font-weight: 700; line-height: 21.28px; }
+#redoc .api-endpoint h5 span { margin: 0; opacity: 0.5; font: inherit; color: inherit; }
+#redoc .api-endpoint pre { margin: 0 0 22.8px; }
+
+/* ---- Headings. A section starts at its line, where a link to it lands */
+#redoc [data-section-id]::after { display: none; }
+#redoc h2, #redoc .redoc-markdown h3, #redoc .redoc-markdown h4 { color: var(--heading); font-weight: 700; }
+#redoc [data-section-id^="section/"],
+#redoc [data-section-id^="tag/"] { margin-top: 121.6px; }
+#redoc [data-section-id^="section/"] h2,
+#redoc [data-section-id^="tag/"] h2 {
+  margin: 0;
+  padding: 45.6px 0 30.4px;
+  border-top: 1px solid var(--line);
+  font-size: 26px;
+  line-height: 36.4px;
+  text-transform: capitalize;
+}
+/* The line of a group goes over the whole column, and there is more space before its text */
+#redoc [data-section-id^="tag/"] h2 { margin: 0 -34.2px; padding-left: 34.2px; padding-right: 34.2px; }
+#redoc [data-section-id^="tag/"] > div > .redoc-markdown { padding-top: 30.4px; }
+#redoc [data-section-id^="tag/"] > div > .redoc-markdown > p:last-child:last-child { margin: 0; }
+#redoc [data-section-id][data-level="2"] { margin-top: 48px; }
+#redoc [data-section-id][data-level="2"] h2 {
+  padding: 11.4px 0;
+  border: 0;
+  font-size: 24px;
+  line-height: 33.6px;
+  text-transform: none;
+}
+#redoc h3[id], #redoc h4[id] { scroll-margin-top: 70px; }
+#redoc .api-content :is(p, li, td) + h3, #redoc .api-content h3[id] {
+  margin: 30.4px 0 11.4px;
+  padding: 11.4px 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  color: var(--heading);
+}
+#redoc h4[id] { margin: 0 0 7.6px; font-size: 18px; line-height: 25.2px; }
+/* The link icon of a heading, at its left: Redoc's own on h2, and the one page.js adds below. It shows
+   when the pointer is on the heading, with the same tooltip as the copy buttons */
+#redoc :is(h2 > a[aria-label], .heading-link) {
+  --icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(24,29,37)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg>');
+  --tip: "Copy link";
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  width: 28px;
+  height: 20px;
+  margin-left: -28px;
+  padding: 0;
+  line-height: 1;
+  vertical-align: middle;
+  outline-offset: -2px;
+
+  &::before { content: ""; position: absolute; inset: 0; width: auto; height: auto; background: var(--icon) center / 16px no-repeat; opacity: 0.6; visibility: visible; }
+  &::after {
+    content: var(--tip);
+    display: none;
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 6px);
+    left: 0;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font: 12px/16px Inter, sans-serif;
+    text-transform: none;
+    white-space: nowrap;
+    color: #fff;
+    background: #111;
+    pointer-events: none;
+  }
+  &:not([data-tip], :focus-visible, :is(h2, h3, h4):hover > *)::before { visibility: hidden; }
+  &:is(:hover, :focus-visible)::before { opacity: 1; }
+  &:focus-visible::after { display: block; }
+  @media (hover: hover) { &:hover::after { display: block; } }
+  &[data-tip] { --tip: attr(data-tip); }
+  &[data-tip]::after { display: block; }
+  &[data-tip="Copied"] { --icon: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(5,132,62)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>'); }
+}
+#link-status { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- A schema: the name, the type and the text one below the other, as on the Spectacle page. [structure] */
+#redoc [data-section-id^="tag/definition-"] { margin-top: 48px; }
+#redoc [data-section-id^="tag/definition-"] h2 { padding-top: 11.4px; padding-bottom: 11.4px; border: 0; font-size: 24px; line-height: 33.6px; }
+#redoc [data-section-id^="tag/definition-"] h2 { text-transform: none; }
+
+/* ---- Text */
+#redoc .api-content p { margin: 0 0 15.2px; }
+#redoc .api-content p:only-child { margin-bottom: 0; }
+#redoc .api-content .redoc-markdown > p:only-child { margin-bottom: 15.2px; }
+#redoc .api-content :is(ul, ol):not(.redoc-json *, [role="tablist"]) { margin: 0 0 15.2px 19px; padding: 0; }
+#redoc .api-content li :is(ul, ol):not(.redoc-json *) { margin-bottom: 0; list-style-type: disc; }
+#redoc .api-content strong { font-weight: 600; }
+#redoc .api-content blockquote {
+  margin: 0 0 10px;
+  padding: 8px 13px;
+  border-left: 4px solid var(--line);
+  color: var(--text-3);
+}
+#redoc .api-content blockquote p:last-child { margin: 0; }
+#redoc .api-content :is(p, li, td, blockquote, h2, h3, h4) code {
+  padding: 2.52px 5.04px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 12.6px;
+  line-height: 18.9px;
+}
+#redoc .api-content blockquote code { color: var(--text); }
+#redoc .redoc-markdown table { display: table; width: 100%; margin: 30.4px 0; border-spacing: 0; }
+#redoc .redoc-markdown :is(th, td) { padding: 8px 10px 10px; border: 0; text-align: left; background: none; }
+#redoc .redoc-markdown th { font-weight: 700; }
+#redoc .redoc-markdown table tr { border: 0; border-bottom: 1px solid var(--line); background: none; }
+#redoc .redoc-markdown tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.04); }
+#redoc .redoc-markdown img { max-width: 100%; }
+
+/* ---- Code, in the colours of _monokai.scss */
+#redoc .api-content pre {
+  margin: 0 0 15.2px;
+  padding: 22.8px;
+  border-radius: 3px;
+  font: 400 12.6px/15.75px var(--mono);
+  color: #f8f8f2;
+  background: #23241f;
+  white-space: pre;
+  overflow-x: auto;
+}
+#redoc .api-content pre code { padding: 0; border: 0; font: inherit; color: inherit; background: none; white-space: inherit; }
+/* ---- The icon buttons at the top right of a code block: Copy, which page.js adds to the blocks of
+   the text, and Redoc's own Copy, Expand all and Collapse all on its samples. Their text stays in the
+   page as the name of the button, without a size. They have 8px above and at the right. The code of the
+   text scrolls at the left of the button, so the button never covers it. A touch screen, which has no hover, always shows them. [structure] */
+#redoc :is(.code-block, [data-is~="sample"]) { position: relative; }
+#redoc :is(.code-block, [data-is~="sample"] > :where(div:first-child)) > button {
+  --copy: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(245,245,245)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5.5 15A2.5 2.5 0 0 1 3 12.5V5.5A2.5 2.5 0 0 1 5.5 3h7A2.5 2.5 0 0 1 15 5.5"/></svg>');
+  --done: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(245,245,245)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>');
+  --expand: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(245,245,245)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l5-5 5 5M7 15l5 5 5-5"/></svg>');
+  --collapse: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="rgb(245,245,245)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4l5 5 5-5M7 20l5-5 5 5"/></svg>');
+  --icon: var(--copy);
+  --tip: "Copy";
+  box-sizing: border-box;
+  width: 28px;
+  height: 21px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  font-size: 0;
+  cursor: pointer;
+
+  &::before { content: ""; position: absolute; inset: 0; background: var(--icon) center / 15px no-repeat; opacity: 0.7; }
+  &::after {
+    content: var(--tip);
+    display: none;
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 4px);
+    right: 0;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+    font: 12px/16px Inter, sans-serif;
+    white-space: nowrap;
+    color: #fff;
+    background: #111;
+    pointer-events: none;
+  }
+  &:nth-child(2):not(.code-block > *) { --icon: var(--expand); --tip: "Expand all"; }
+  &:nth-child(3) { --icon: var(--collapse); --tip: "Collapse all"; }
+  &:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.12); }
+  &:is(:hover, :focus-visible)::before { opacity: 1; }
+  &:focus-visible { outline: 1px solid rgb(245, 245, 245); }
+  &:focus-visible::after { display: block; }
+  @media (hover: hover) { &:hover::after { display: block; } }
+  /* Copied: page.js sets data-tip; Redoc puts its own white tooltip in the button for 1.5 s */
+  &[data-tip] { --tip: attr(data-tip); }
+  &:is([data-tip="Copied"], [data-is~="copied"]) { --icon: var(--done); --tip: "Copied"; }
+  &:is([data-tip], [data-is~="copied"])::after { display: block; }
+  & > div > div { width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); }
+}
+#redoc .code-block > button { position: absolute; top: 8px; right: 8px; }
+#redoc .code-block.one-line > button { top: 50%; margin-top: -10.5px; }
+#redoc .code-block:not(.api-endpoint *) { margin: 0 0 15.2px; border-radius: 3px; background: #23241f; }
+#redoc .code-block:not(.api-endpoint *) > pre { margin: 0 40px 0 0; padding-right: 0; }
+#redoc [data-is~="sample"] > pre { border-right: 40px solid rgb(35, 36, 31); padding-right: 0; }
+#redoc .code-block > [role="status"] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#redoc [data-is~="sample"] > :where(div:first-child) {
+  display: flex;
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  margin: 0;
+  opacity: 1;
+}
+/* Copy in the corner, as on the other blocks */
+#redoc [data-is~="sample"] > :where(div:first-child) > button { position: relative; }
+#redoc [data-is~="sample"] > :where(div:first-child) > button:first-child { order: 1; }
+@media (hover: hover) {
+  #redoc :is(.code-block > button, [data-is~="sample"] > :where(div:first-child)) { transition: opacity 0.2s; }
+  #redoc :is(.code-block, [data-is~="sample"]):not(:hover, :has(:focus-visible)) > :is(button, div:first-child) { opacity: 0; }
+}
+#redoc .token { opacity: 1; color: #f8f8f2; }
+#redoc .token:is(.string, .attr-value) { color: #e6db74; }
+#redoc .token:is(.number, .boolean, .keyword.null) { color: #ae81ff; }
+#redoc .token:is(.property, .property.string, .tag, .keyword) { color: #f92672; }
+#redoc .token.comment { color: #75715e; }
+
+/* ---- An operation */
+#redoc [data-section-id*="/operation/"],
+#redoc [data-section-id*="/paths/"] { margin-top: 48px; }
+#redoc [data-section-id^="tag/"]:not([data-section-id*="/operation/"]) + [data-section-id*="/operation/"] { margin-top: 30.4px; }
+#redoc :is([data-section-id*="/operation/"], [data-section-id*="/paths/"]) h2 {
+  margin: 0;
+  padding: 11.4px 0;
+  border: 0;
+  font-size: 24px;
+  line-height: 33.6px;
+  text-transform: none;
+}
+/* The tag, at the top right of the middle column. [structure] */
+#redoc h2 > span[type="primary"] {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  margin: 0;
+  padding: 5px 7.6px;
+  border-radius: 0;
+  font-size: 12.16px;
+  font-weight: 400;
+  line-height: 12.16px;
+  text-transform: lowercase;
+  color: var(--text-3);
+  background: var(--line);
+}
+#redoc :is([data-section-id*="/operation/"], [data-section-id*="/paths/"]) [data-is~="title"] { position: relative; }
+
+/* "PATH" and "DESCRIPTION", and Redoc's own headings in the same style. [structure] */
+#redoc [data-is~="path"]::before { content: "Path"; }
+#redoc :is([data-section-id*="/operation/"], [data-section-id*="/paths/"]) [data-is~="text"]::before { content: "Description"; }
+#redoc [data-is~="path"]::before,
+#redoc [data-is~="text"]::before,
+#redoc [data-section-id^="tag/definition-"] table::before,
+#redoc h5:not(.api-endpoint *),
+#redoc h2 ~ div > h3:not([id]) {
+  display: block;
+  margin: 0 0 6.84px;
+  padding: 0;
+  border: 0;
+  font-size: 13.68px;
+  font-weight: 700;
+  line-height: 20.52px;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+#redoc h5:not(.api-endpoint *) { margin-top: 28px; }
+#redoc h5:not(.api-endpoint *) > span { margin: 0; text-transform: none; font: inherit; font-weight: 400; color: inherit; }
+#redoc h5 > div { display: inline-block; margin: 0 0 0 6px; vertical-align: 1px; text-transform: none; }
+#redoc h5 + div + [data-is~="fields"] { margin-top: 10px; }
+#redoc [data-is~="part"] { margin-top: 50px; }
+
+/* The method and the path, as plain text. [structure] */
+#redoc [data-is~="path"] { margin: 30.4px 0 30.4px; }
+#redoc [data-is~="path"] > button { box-sizing: border-box; width: 100%; padding: 0; border: 0; background: none; font: 400 14px/21px Inter, sans-serif; color: var(--text); }
+#redoc [data-is~="path"] > button > span { margin: 0; padding: 0; background: none; font: inherit; color: inherit; }
+#redoc [data-is~="path"] > button > span:not(.http-verb) { flex: 1 1 0; width: auto; min-width: 0; overflow-wrap: anywhere; white-space: normal; text-align: left; }
+#redoc [data-is~="path"] > button > .http-verb { margin-right: 4px; text-transform: uppercase; }
+#redoc [data-is~="path"] > button > svg { position: static; margin: 0 0 0 4px; height: 16px; opacity: 0.6; }
+
+/* ---- Parameters and properties: the name, the type and "required" at the left, the text at the
+   right. Redoc has the type in the right cell, so the cells give their content to a grid. [structure] */
+#redoc [data-is~="fields"] { display: block; margin: 0; }
+#redoc [data-is~="fields"] > tbody { display: block; }
+#redoc [data-is~="fields"] > tbody > tr:not([data-is~="nested"]) {
+  display: grid;
+  grid-template-columns: minmax(min-content, 1fr) fit-content(26%) 58.33%;
+  grid-template-rows: repeat(6, auto) 1fr;
+  padding: 10.5px 0;
+  border-top: 1px solid var(--line);
+}
+#redoc [data-is~="fields"] > tbody > tr:not([data-is~="nested"]) > td,
+#redoc [data-is~="fields"] > tbody > tr:not([data-is~="nested"]) > td + td > div { display: contents; }
+#redoc td[kind="field"] > span:not(.property-name) { display: none; }
+#redoc td[kind="field"] > :is(.property-name, button) {
+  grid-area: 1 / 1;
+  align-self: start;
+  text-align: right;
+  font: 700 14px/21px Inter, sans-serif;
+  color: var(--text);
+}
+#redoc td[kind="field"] > button > .property-name { font: inherit; color: inherit; }
+#redoc td[kind="field"] > .property-name::after,
+#redoc td[kind="field"] > button > .property-name::after { content: ":"; }
+#redoc td[kind="field"] > button { padding: 0; }
+#redoc td[kind="field"] > button svg { margin: 0 2px; }
+#redoc td[kind="field"] > div { grid-column: 1 / 3; justify-self: end; margin: 1px 12.92px 1px 0; }
+#redoc td[kind="field"] > div, #redoc h5 > div {
+  padding: 3px 6px;
+  border-radius: 4px;
+  font: 400 11.4px/15px Inter, sans-serif;
+  color: rgb(238, 95, 91);
+  background: rgb(255, 245, 245);
+}
+#redoc td[kind="field"] + td > div > div {
+  grid-column: 1 / 3;
+  margin: 0;
+  padding: 0 12.92px 0 0;
+  text-align: right;
+  font: 400 14px/21px Inter, sans-serif;
+  overflow-wrap: anywhere;
+}
+#redoc td[kind="field"] + td > div > div:first-child { grid-area: 1 / 2; padding-left: 4px; overflow-wrap: normal; }
+/* A property that opens has its type, with the name of the schema, on the next line */
+#redoc td[kind="field"][data-is~="opens"] + td > div > div:first-child { grid-area: 2 / 1 / 3 / 3; padding-left: 0; }
+#redoc td[kind="field"] > button { margin-right: 10px; }
+#redoc td[kind="field"] + td > div > div:last-child {
+  grid-area: 1 / 3 / -1;
+  padding: 0 15px 0 12.92px;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+#redoc td[kind="field"] + td > div > div span { font-family: inherit; font-size: inherit; color: inherit; }
+#redoc td[kind="field"] + td > div > div:not(:first-child, :last-child) { font-size: 13px; color: var(--text-3); }
+#redoc td[kind="field"] + td > div > div:not(:first-child) > span { padding: 0; border: 0; background: none; }
+#redoc [data-is~="nested"] { display: block; }
+#redoc tr > td[colspan] { display: block; padding: 0 0 10px 19px; background: none; }
+#redoc tr > td[colspan] > div { padding: 0 0 0 8px; border-left: 2px solid var(--line); background: none; }
+
+/* A schema of "Objects" has the text below the name instead */
+#redoc [data-section-id^="tag/definition-"] td[kind="field"] > button { margin-right: 0; }
+#redoc [data-section-id^="tag/definition-"] td[kind="field"][data-is~="opens"] + td > div > div:first-child { grid-area: 1 / 2; padding-left: 4px; }
+#redoc [data-section-id^="tag/definition-"] [data-is~="fields"]::before { content: "Properties"; margin-top: 30.4px; }
+#redoc [data-section-id^="tag/definition-"] table table::before { display: none; }
+#redoc [data-section-id^="tag/definition-"] [data-is~="fields"] > tbody > tr:not([data-is~="nested"]) {
+  grid-template-columns: auto auto 1fr;
+  grid-template-rows: none;
+  padding: 0 0 7.6px;
+  border: 0;
+}
+#redoc [data-section-id^="tag/definition-"] td[kind="field"] > div { grid-area: 1 / 3; justify-self: start; margin: 0 0 0 6px; }
+#redoc [data-section-id^="tag/definition-"] td[kind="field"] + td > div > div:not(:first-child) { grid-column: 1 / -1; grid-row: auto; padding: 0; text-align: left; }
+#redoc [data-section-id^="tag/definition-"] td[kind="field"] + td > div > div:last-child { font-style: italic; color: rgb(138, 138, 138); }
+#redoc [data-section-id^="tag/definition-"] td[kind="field"] + td > div > div p { margin-bottom: 0; }
+#redoc [data-section-id^="tag/definition-"] [data-is~="sample-frame"]::before {
+  content: "Example";
+  display: block;
+  margin: 30.4px 0 7.6px;
+  font: 700 15.2px/21.28px Inter, sans-serif;
+  color: rgb(245, 245, 245);
+}
+
+/* ---- Responses: a row each, that opens to show the schema. [structure] */
+#redoc [data-is~="response"] {
+  display: grid;
+  grid-template-columns: 1fr auto 58.33%;
+  align-items: start;
+  margin: 0;
+  padding: 10.5px 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  font: 400 14px/21px Inter, sans-serif;
+  color: var(--text);
+  background: none;
+}
+#redoc h3 ~ div > button > strong { grid-column: 2; padding: 0 12.92px 0 0; font-weight: 700; }
+#redoc [data-is~="response"]::before { display: none; }
+#redoc h3 ~ div > button > svg { grid-area: 1 / 1; justify-self: end; margin: 2px 2px 0 0; float: none; }
+#redoc h3 ~ div > button > div { grid-column: 3; padding: 0 15px 0 12.92px; text-align: left; }
+#redoc h3 ~ div > button + div { padding: 0 0 10px; }
+
+/* ---- Samples, in the dark column. [structure] */
+#redoc :is(.react-tabs__tab-panel, .api-content) h3 { color: inherit; }
+#redoc [data-is~="samples"] > h3 { margin: 11.4px 0 7.6px; font-size: 15.2px; font-weight: 700; line-height: 21.28px; color: rgb(245, 245, 245); }
+#redoc .react-tabs__tab-panel, #redoc .react-tabs__tab-panel > div { padding: 0; background: none; }
+#redoc [data-is~="sample-box"] { padding: 0; }
+#redoc [data-is~="sample-frame"] { background: none; }
+#redoc .react-tabs__tab-panel > div > div:first-child:not(:only-child) { margin: 0 0 7.6px; padding: 0; background: none; font-size: 14px; }
+#redoc .react-tabs__tab-panel > div > div:first-child:not(:only-child) > :is(span, div) {
+  position: static;
+  display: inline;
+  margin: 0 4px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 14px/21px Inter, sans-serif;
+  opacity: 1;
+  color: rgb(245, 245, 245);
+}
+#redoc .react-tabs__tab-panel > div > div:first-child:not(:only-child) > div { opacity: 0.5; }
+#redoc [role="tablist"] { margin: 0 0 7.6px; padding: 0; }
+#redoc [role="tab"] {
+  margin: 0 12px 0 0;
+  padding: 0 0 2px;
+  min-width: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font: 700 14px/21px Inter, sans-serif;
+  color: rgba(245, 245, 245, 0.5);
+  background: none;
+}
+#redoc [role="tab"][aria-selected="true"] { color: rgb(245, 245, 245); border-bottom-color: var(--green); }
+#redoc [data-is~="sample"] > div + div, #redoc .api-endpoint pre {
+  margin: 0 0 22.8px;
+  padding: 22.8px;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #404040;
+  border-radius: 5px;
+  background: #23241f;
+  box-shadow: 0 0 200px rgba(0, 0, 0, 0.33) inset;
+}
+#redoc .api-endpoint pre { background: none; color: inherit; }
+#redoc .redoc-json, #redoc .redoc-json code { font: 400 12.6px/15.75px var(--mono); color: #f8f8f2; white-space: pre-wrap; overflow-wrap: anywhere; }
+#redoc .redoc-json .hoverable { padding: 0; border-radius: 0; }
+#redoc .redoc-json ul { margin: 0; padding: 0 0 0 2ch; }
+#redoc .redoc-json a { color: #e6db74; text-decoration: none; }
+/* The arrows that close a part of a sample show when the pointer is on it */
+@media (hover: hover) {
+  #redoc .collapser { opacity: 0; transition: opacity 0.2s; }
+  #redoc .redoc-json:is(:hover, :focus-within) .collapser { opacity: 0.7; }
+}
+#redoc [data-is~="sample"] > div + div { overflow: visible; }
+
+/* ---- Below 1024px the Spectacle page has one column, with the sidebar behind a button */
+@media (max-width: 1023px) {
+  #redoc .menu-content { width: 250px; box-shadow: 0 0 0 100vmax rgba(255, 255, 255, 0.25); }
+  #redoc .menu-content + div {
+    inset: 85px 30px auto auto;
+    width: 37px;
+    height: 36px;
+    border-radius: 5px;
+    box-shadow: none;
+    background: rgba(24, 29, 37, 0.75) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linejoin="round"><path d="M12 6v14M12 6C10 4 6 4 3 5v13c3-1 7-1 9 2 2-3 6-3 9-2V5c-3-1-7-1-9 1z"/></svg>') center / 24px no-repeat;
+  }
+  #redoc .menu-content + div svg { display: none; }
+  /* The samples come after the text of the operation, on their own dark background. [structure] */
+  #redoc [data-is~="samples-column"] { margin-top: 24px; padding-top: 22.8px; padding-bottom: 7.6px; }
+  #redoc h2 { overflow-wrap: anywhere; }
+  /* The button stays in place while the page scrolls, so no title goes under it */
+  #redoc .api-content :is(h1, h2, h3[id], h4[id]) { padding-right: 48px; }
+  #redoc [data-section-id^="tag/"]:not([data-section-id*="/operation/"], [data-section-id*="/paths/"], [data-section-id^="tag/definition-"]) h2 { padding-right: 82.2px; }
+}
+@media (max-width: 767px) {
+  #redoc .api-info h1, #redoc :is([data-section-id^="section/"], [data-section-id^="tag/"]) h2 { font-size: 24px; line-height: 33.6px; }
+  #redoc :is([data-level="2"], [data-section-id*="/operation/"], [data-section-id*="/paths/"], [data-section-id^="tag/definition-"]) h2 { font-size: 20px; line-height: 28px; }
+  #redoc .api-content h3[id] { font-size: 19px; line-height: 26.6px; }
+}

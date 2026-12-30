@@ -1,0 +1,52 @@
+/* What the header needs besides the site's app.css, which was made for pages with these rules. They
+   are in the same layer, before app.css. Everything that isn't Redoc gets them, as the site's
+   scripts add menus and messages to the page. */
+:where(body > :not(#redoc), body > :not(#redoc) *, body > :not(#redoc) ::before, body > :not(#redoc) ::after) { box-sizing: border-box; }
+:where(body > :not(#redoc)) :where(div, h1, h3, li, ul) { margin: 0; padding: 0; }
+:where(body > :not(#redoc)) :where(h1, h3) { font-weight: 700; line-height: 1.4; }
+:where(body > :not(#redoc)) :where(img) { display: inline-block; vertical-align: middle; max-width: 100%; height: auto; border: 0; }
+:where(body > :not(#redoc)) :where(button) { padding: 0; appearance: none; border: 0; border-radius: 0; background: none; line-height: 1; }
+:where(body > :not(#redoc)) :where(a) { line-height: inherit; color: rgb(5, 132, 62); text-decoration: none; }
+:where(body > :not(#redoc)) { line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.hide { display: none !important; }
+
+.header-wrap { position: fixed; top: 0; left: 0; height: 64px; z-index: 1030; }
+.app-header .header-wrap .container { width: 100%; max-width: none; }
+#header-wrapper h1 { margin-bottom: 7.6px; }
+#header-wrapper h3 { font-size: 20px; margin-bottom: 7.6px; }
+.navbar .navbar-nav { float: right !important; }
+.navbar .navbar-nav .item { float: left; position: relative; display: block; }
+.navbar-fixed-bottom { bottom: 0; height: auto; }
+#header-icons .item { line-height: normal; }
+#header-icons .item > a { display: inline-block; }
+.navbar-toggle { float: right; }
+@media (min-width: 768px) { #header .navbar-header { float: left; } }
+@media (min-width: 768px) and (max-width: 959px) { .qr-collapse-navbar-768 #header .navbar-header { float: none; } }
+
+.tooltip { position: absolute; z-index: 1030; display: block; visibility: visible; font-size: 12px; line-height: 1.4; }
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  display: none;
+  float: left;
+  min-width: 160px;
+  padding: 5px 0;
+  margin: 2px 0 0;
+  list-style: none;
+  font-size: 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.175);
+  background-clip: padding-box;
+}
+.dropdown-menu > li > a { display: block; padding: 3px 20px; clear: both; font-weight: normal; line-height: 1.42857143; white-space: nowrap; }
+.dropdown-header { display: block; padding: 3px 20px; font-size: 12px; line-height: 1.42857143; }
+.navbar-nav > li > .dropdown-menu { margin-top: 0; border-top-right-radius: 0; border-top-left-radius: 0; }
+.navbar-right .dropdown-menu { left: auto; right: 0; }
+.open > .dropdown-menu { display: block; }
+.clearfix::before, .clearfix::after { display: table; content: " "; }
+.clearfix::after { clear: both; }
+.pull-left { float: left !important; }
+.pull-right { float: right !important; }

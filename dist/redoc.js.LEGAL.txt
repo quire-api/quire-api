@@ -1,0 +1,156 @@
+Bundled license information:
+
+react/cjs/react.production.min.js:
+  /**
+   * @license React
+   * react.production.min.js
+   *
+   * Copyright (c) Facebook, Inc. and its affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   */
+
+scheduler/cjs/scheduler.production.min.js:
+  /**
+   * @license React
+   * scheduler.production.min.js
+   *
+   * Copyright (c) Facebook, Inc. and its affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   */
+
+react-dom/cjs/react-dom.production.min.js:
+  /**
+   * @license React
+   * react-dom.production.min.js
+   *
+   * Copyright (c) Facebook, Inc. and its affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   */
+
+lunr/lunr.js:
+  /**
+   * lunr - http://lunrjs.com - A bit like Solr, but much smaller and not as bright - 2.3.9
+   * Copyright (C) 2020 Oliver Nightingale
+   * @license MIT
+   */
+  /*!
+   * lunr.utils
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.Set
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.tokenizer
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.Pipeline
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.Vector
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.stemmer
+   * Copyright (C) 2020 Oliver Nightingale
+   * Includes code from - http://tartarus.org/~martin/PorterStemmer/js.txt
+   */
+  /*!
+   * lunr.stopWordFilter
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.trimmer
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.TokenSet
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.Index
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+  /*!
+   * lunr.Builder
+   * Copyright (C) 2020 Oliver Nightingale
+   */
+
+stickyfill/index.js:
+  /*!
+   * Stickyfill -- `position: sticky` polyfill
+   * v. 1.1.1 | https://github.com/wilddeer/stickyfill
+   * Copyright Oleg Korsunsky | http://wd.dizaina.net/
+   *
+   * MIT License
+   */
+
+prismjs/prism.js:
+  /**
+   * Prism: Lightweight, robust, elegant syntax highlighting
+   *
+   * @license MIT <https://opensource.org/licenses/MIT>
+   * @author Lea Verou <https://lea.verou.me>
+   * @namespace
+   * @public
+   */
+
+mark.js/dist/mark.js:
+  /*!***************************************************
+  * mark.js v8.11.1
+  * https://markjs.io/
+  * Copyright (c) 2014–2018, Julian Kühnel
+  * Released under the MIT license https://git.io/vwTVl
+  *****************************************************/
+
+react/cjs/react-jsx-runtime.production.min.js:
+  /**
+   * @license React
+   * react-jsx-runtime.production.min.js
+   *
+   * Copyright (c) Facebook, Inc. and its affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   */
+
+perfect-scrollbar/dist/perfect-scrollbar.common.js:
+  /*!
+   * perfect-scrollbar v1.5.6
+   * Copyright 2024 Hyunje Jun, MDBootstrap and Contributors
+   * Licensed under MIT
+   */
+
+dompurify/dist/purify.cjs.js:
+  /*! @license DOMPurify 3.5.2 | (c) Cure53 and other contributors | Released under the Apache license 2.0 and Mozilla Public License 2.0 | github.com/cure53/DOMPurify/blob/3.5.2/LICENSE */
+  /*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE */
+
+use-sync-external-store/cjs/use-sync-external-store-shim.production.js:
+  /**
+   * @license React
+   * use-sync-external-store-shim.production.js
+   *
+   * Copyright (c) Meta Platforms, Inc. and affiliates.
+   *
+   * This source code is licensed under the MIT license found in the
+   * LICENSE file in the root directory of this source tree.
+   */
+
+classnames/index.js:
+  /*!
+  	Copyright (c) 2018 Jed Watson.
+  	Licensed under the MIT License (MIT), see
+  	http://jedwatson.github.io/classnames
+  */
+
+redoc/bundles/redoc.browser.lib.js:
+  /*! For license information please see redoc.browser.lib.js.LICENSE.txt */
