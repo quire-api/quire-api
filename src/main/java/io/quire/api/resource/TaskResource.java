@@ -1623,7 +1623,7 @@ public class TaskResource {
         )
         @PathParam("projectId") String projectId,
 
-        @ApiParam(value = "Task ID.", required = true, example = "42")
+        @ApiParam(value = "Task ID.", required = true, example = "12")
         @PathParam("taskId") int taskId
     ) { return null; }
 
@@ -1677,7 +1677,7 @@ public class TaskResource {
             example = "my_project"
         )
         @PathParam("projectId") String projectId,
-        @ApiParam(value = "Task ID.", required = true, example = "42")
+        @ApiParam(value = "Task ID.", required = true, example = "12")
 
         @PathParam("taskId") int taskId,
         @ApiParam(value = "Updated task content.", required = true)
@@ -1763,7 +1763,7 @@ public class TaskResource {
         )
         @PathParam("projectId") String projectId,
 
-        @ApiParam(value = "Task ID to be moved.", required = true, example = "42")
+        @ApiParam(value = "Task ID to be moved.", required = true, example = "12")
         @PathParam("taskId") int taskId,
 
         @ApiParam(
@@ -1904,7 +1904,7 @@ public class TaskResource {
         )
         @PathParam("projectId") String projectId,
 
-        @ApiParam(value = "Task ID to be transferred.", required = true, example = "42")
+        @ApiParam(value = "Task ID to be transferred.", required = true, example = "12")
         @PathParam("taskId") int taskId,
 
         @ApiParam(
@@ -1994,7 +1994,7 @@ public class TaskResource {
         @ApiParam(
             value = ATTACH_FILENAME,
             required = true,
-            example = "readme.txt"
+            example = "image.png"
         )
         @PathParam("filename") String filename,
         @ApiParam(value = ATTACH_FIELD, example = "Contracts")
@@ -2038,7 +2038,7 @@ public class TaskResource {
         @ApiParam(
             value = ATTACH_FILENAME,
             required = true,
-            example = "readme.txt"
+            example = "image.png"
         )
         @PathParam("filename") String filename,
 
@@ -2098,7 +2098,7 @@ public class TaskResource {
         )
         @PathParam("projectId") String projectId,
 
-        @ApiParam(value = "Task ID.", required = true, example = "42")
+        @ApiParam(value = "Task ID.", required = true, example = "12")
         @PathParam("taskId") int taskId,
 
         @ApiParam(
@@ -2937,7 +2937,7 @@ public class TaskResource {
                   + "whole batch), or `root` to move items to the project "
                   + "root.",
             required = true,
-            example = "99"
+            example = "253"
         )
         @QueryParam("task") String task,
         @ApiParam(
@@ -3008,7 +3008,7 @@ public class TaskResource {
                   + "whole batch), or `root` to move items to the project "
                   + "root.",
             required = true,
-            example = "iuRRiKoyrxdBFhFTTo"
+            example = "0Mg3VQ8kWeiVbLH1JjvzUcP7"
         )
         @QueryParam("task") String task,
         @ApiParam(
@@ -3170,7 +3170,7 @@ public class TaskResource {
             value = "(Optional) Reference task OID in the target project "
                   + "(destination anchor for the whole batch), or `root` "
                   + "to transfer items to the target project's root.",
-            example = "iuRRiKoyrxdBFhFTTo"
+            example = "0Mg3VQ8kWeiVbLH1JjvzUcP7"
         )
         @QueryParam("task") String task,
         @ApiParam(
@@ -3384,7 +3384,7 @@ public class TaskResource {
         )
         @PathParam("projectId") String projectId,
 
-        @ApiParam(value = "Task ID.", required = true, example = "42")
+        @ApiParam(value = "Task ID.", required = true, example = "12")
         @PathParam("taskId") int taskId
     ) {
         return null;
@@ -3419,7 +3419,7 @@ public class TaskResource {
         @QueryParam("name") String name,
         @ApiParam(value = SEARCH_DESCRIPTION, example = SEARCH_DESCRIPTION_EXAMPLE)
         @QueryParam("description") String description,
-        @ApiParam(value = SEARCH_PRJ_SUBLIST, example = "Top")
+        @ApiParam(value = SEARCH_PRJ_SUBLIST, example = "Highlight101")
         @QueryParam("sublist") String sublist,
         @ApiParam(value = SEARCH_STATUS, example = "active")
         @QueryParam("status") String status,
@@ -3463,7 +3463,7 @@ public class TaskResource {
         @QueryParam("created-by") String createdBy,
         @ApiParam(value = SEARCH_RECURRING, example = "true")
         @QueryParam("recurring") String recurring,
-        @ApiParam(value = SEARCH_LIMIT, example = "no")
+        @ApiParam(value = SEARCH_LIMIT, example = "10")
         @QueryParam("limit") String limit,
         @ApiParam(value = SEARCH_PRJ_CURSOR, required = false)
         @QueryParam("cursor") String cursor
@@ -3498,7 +3498,7 @@ public class TaskResource {
         @QueryParam("name") String name,
         @ApiParam(value = SEARCH_DESCRIPTION, example = SEARCH_DESCRIPTION_EXAMPLE)
         @QueryParam("description") String description,
-        @ApiParam(value = SEARCH_PRJ_SUBLIST, example = "Top")
+        @ApiParam(value = SEARCH_PRJ_SUBLIST, example = "Highlight101")
         @QueryParam("sublist") String sublist,
         @ApiParam(value = SEARCH_STATUS, example = "active")
         @QueryParam("status") String status,
@@ -3542,7 +3542,7 @@ public class TaskResource {
         @QueryParam("created-by") String createdBy,
         @ApiParam(value = SEARCH_RECURRING, example = "true")
         @QueryParam("recurring") String recurring,
-        @ApiParam(value = SEARCH_LIMIT, example = "no")
+        @ApiParam(value = SEARCH_LIMIT, example = "10")
         @QueryParam("limit") String limit,
         @ApiParam(value = SEARCH_PRJ_CURSOR, required = false)
         @QueryParam("cursor") String cursor
@@ -3619,7 +3619,7 @@ public class TaskResource {
         @QueryParam("created-by") String createdBy,
         @ApiParam(value = SEARCH_RECURRING, example = "true")
         @QueryParam("recurring") String recurring,
-        @ApiParam(value = SEARCH_LIMIT, example = "no")
+        @ApiParam(value = SEARCH_LIMIT, example = "10")
         @QueryParam("limit") String limit,
         @ApiParam(value = SEARCH_CURSOR, required = false)
         @QueryParam("cursor") String cursor
@@ -3644,7 +3644,7 @@ public class TaskResource {
         @ApiResponse(code = 404, message = "Not Found — organization does not exist.")
     })
     public Response searchTasksByOrgId(
-        @ApiParam(value = "Organization ID.", required = true, example = "my_org")
+        @ApiParam(value = "Organization ID.", required = true, example = "my_organization")
         @PathParam("organizationId") String organizationId,
         @ApiParam(value = SEARCH_TEXT)
         @QueryParam("text") String text,
@@ -3694,7 +3694,7 @@ public class TaskResource {
         @QueryParam("created-by") String createdBy,
         @ApiParam(value = SEARCH_RECURRING, example = "true")
         @QueryParam("recurring") String recurring,
-        @ApiParam(value = SEARCH_LIMIT, example = "no")
+        @ApiParam(value = SEARCH_LIMIT, example = "10")
         @QueryParam("limit") String limit,
         @ApiParam(value = SEARCH_CURSOR, required = false)
         @QueryParam("cursor") String cursor
@@ -3770,7 +3770,7 @@ public class TaskResource {
         @QueryParam("created-by") String createdBy,
         @ApiParam(value = SEARCH_RECURRING, example = "true")
         @QueryParam("recurring") String recurring,
-        @ApiParam(value = SEARCH_LIMIT, example = "no")
+        @ApiParam(value = SEARCH_LIMIT, example = "10")
         @QueryParam("limit") String limit,
         @ApiParam(value = SEARCH_CURSOR, required = false)
         @QueryParam("cursor") String cursor
@@ -3845,7 +3845,7 @@ public class TaskResource {
         @QueryParam("created-by") String createdBy,
         @ApiParam(value = SEARCH_RECURRING, example = "true")
         @QueryParam("recurring") String recurring,
-        @ApiParam(value = SEARCH_LIMIT, example = "no")
+        @ApiParam(value = SEARCH_LIMIT, example = "10")
         @QueryParam("limit") String limit,
         @ApiParam(value = SEARCH_CURSOR, required = false)
         @QueryParam("cursor") String cursor

@@ -136,7 +136,7 @@ public class StatusResource {
     public Response getStatusByProjectOid(
         @ApiParam(value = "Project OID.", required = true)
         @PathParam("projectOid") String projectOid,
-        @ApiParam(value = "Status value to fetch.", example = "100", required = true)
+        @ApiParam(value = "Status value to fetch.", example = "50", required = true)
         @PathParam("value") int value
     ) { return null; }
 
@@ -155,7 +155,7 @@ public class StatusResource {
     public Response getStatusByProjectId(
         @ApiParam(value = "Project ID.", example = "my_project", required = true)
         @PathParam("projectId") String projectId,
-        @ApiParam(value = "Status value to fetch.", example = "100", required = true)
+        @ApiParam(value = "Status value to fetch.", example = "50", required = true)
         @PathParam("value") int value
     ) { return null; }
 
@@ -218,7 +218,7 @@ public class StatusResource {
     public Response updateStatusByProjectOid(
         @ApiParam(value = "Project OID.", required = true)
         @PathParam("projectOid") String projectOid,
-        @ApiParam(value = "Status value to update.", example = "100", required = true)
+        @ApiParam(value = "Status value to update.", example = "40", required = true)
         @PathParam("value") int value,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateStatusBody data,
@@ -248,7 +248,7 @@ public class StatusResource {
     public Response updateStatusByProjectId(
         @ApiParam(value = "Project ID.", example = "my_project", required = true)
         @PathParam("projectId") String projectId,
-        @ApiParam(value = "Status value to update.", example = "100", required = true)
+        @ApiParam(value = "Status value to update.", example = "40", required = true)
         @PathParam("value") int value,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateStatusBody data,

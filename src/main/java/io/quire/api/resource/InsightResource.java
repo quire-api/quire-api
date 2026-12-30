@@ -163,7 +163,7 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId
     ) { return null; }
 
@@ -359,7 +359,7 @@ public class InsightResource {
         @ApiParam(value = "Project ID (the owner ID).",
                   required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
         @ApiParam(
             value = "(Optional) Row grouping. `member` produces one row "
@@ -431,7 +431,7 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateInsightBody data,
@@ -497,7 +497,7 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
 
         @ApiParam(value = RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -536,7 +536,7 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId
     ) { return null; }
 
@@ -679,7 +679,7 @@ public class InsightResource {
     public Response updateInsightField(
         @ApiParam(value = "Insight OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("name") String name,
         @ApiParam(value = "New field content.", required = true)
         UpdateFieldBody data,
@@ -702,7 +702,7 @@ public class InsightResource {
     public Response removeInsightField(
         @ApiParam(value = "Insight OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("name") String name
     ) { return null; }
 
@@ -723,9 +723,9 @@ public class InsightResource {
     public Response renameInsightField(
         @ApiParam(value = "Insight OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Current field name. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Current field name. " + FIELD_NAME_ENCODING, required = true, example = "Sum")
         @QueryParam("name") String name,
-        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Importance")
+        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("new-name") String newName,
 
         @ApiParam(value = FIELD_RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -748,12 +748,12 @@ public class InsightResource {
     public Response moveInsightField(
         @ApiParam(value = "Insight OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("name") String name,
         @ApiParam(
             value = "(Optional) Name of the field to insert before. "
                   + "If omitted, the field is moved to the end. " + FIELD_NAME_ENCODING,
-            example = "Status",
+            example = "Average",
             required = false
         )
         @QueryParam("before") String before,
@@ -789,7 +789,7 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
         @ApiParam(value = "Field definition to add.", required = true)
         AddFieldBody data,
@@ -821,9 +821,9 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
-        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("name") String name,
         @ApiParam(value = "New field content.", required = true)
         UpdateFieldBody data,
@@ -853,9 +853,9 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
-        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("name") String name
     ) { return null; }
 
@@ -883,11 +883,11 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
-        @ApiParam(value = "Current field name. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Current field name. " + FIELD_NAME_ENCODING, required = true, example = "Sum")
         @QueryParam("name") String name,
-        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Importance")
+        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("new-name") String newName,
 
         @ApiParam(value = FIELD_RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -917,14 +917,14 @@ public class InsightResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Insight ID.", required = true, example = "insight1")
+        @ApiParam(value = "Insight ID.", required = true, example = "Highlight101")
         @PathParam("insightId") String insightId,
-        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
+        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Total")
         @QueryParam("name") String name,
         @ApiParam(
             value = "(Optional) Name of the field to insert before. "
                   + "If omitted, the field is moved to the end. " + FIELD_NAME_ENCODING,
-            example = "Status",
+            example = "Average",
             required = false
         )
         @QueryParam("before") String before,

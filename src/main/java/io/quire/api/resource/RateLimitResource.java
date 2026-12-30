@@ -40,7 +40,7 @@ public class RateLimitResource {
         @ApiResponse(code = 404, message = "Not Found — organization does not exist.")
     })
     public Response getRateLimitById(
-        @ApiParam(value = "Organization ID.", example = "my_org", required = true)
+        @ApiParam(value = "Organization ID.", example = "my_organization", required = true)
         @PathParam("id") String id
     ) { return null; }
 

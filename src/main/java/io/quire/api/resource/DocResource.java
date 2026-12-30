@@ -157,7 +157,7 @@ public class DocResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Document ID.", required = true, example = "1234")
+        @ApiParam(value = "Document ID.", required = true, example = "Highlight101")
         @PathParam("docId") String docId
     ) { return null; }
 
@@ -256,7 +256,7 @@ public class DocResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Document ID.", required = true, example = "1234")
+        @ApiParam(value = "Document ID.", required = true, example = "Highlight101")
         @PathParam("docId") String docId,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateDocBody data,
@@ -322,7 +322,7 @@ public class DocResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Document ID.", required = true, example = "1234")
+        @ApiParam(value = "Document ID.", required = true, example = "Highlight101")
         @PathParam("docId") String docId,
 
         @ApiParam(value = RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -361,7 +361,7 @@ public class DocResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Document ID.", required = true, example = "1234")
+        @ApiParam(value = "Document ID.", required = true, example = "Highlight101")
         @PathParam("docId") String docId
     ) { return null; }
 }

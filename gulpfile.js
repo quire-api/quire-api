@@ -162,13 +162,19 @@ function isMap(value) {
 function toOpenapi(swagger) {
     const openapi = upgrade(structuredClone(swagger), '3.1');
     for (const [path, name, { parameters = [], responses }] of operations(swagger)) {
-        const example = parameters.find(p => p.in == 'body')?.['x-example'];
-        if (example) // the upgrader drops it
-            openapi.paths[path][name].requestBody.content['application/json'].example = example;
+        const operation = openapi.paths[path][name];
+        for (const parameter of parameters) {
+            const example = parameter['x-example']; // the upgrader drops it
+            if (example === undefined) continue;
+            const target = parameter.in == 'body' ?
+                operation.requestBody.content['application/json'] :
+                operation.parameters.find(p => p.name == parameter.name && p.in == parameter.in);
+            target.example = example;
+        }
         // An error is JSON, also where the endpoint gives a file
         for (const [status, { schema, examples }] of Object.entries(responses))
             if (isError(status))
-                openapi.paths[path][name].responses[status].content = {
+                operation.responses[status].content = {
                     'application/json': {
                         schema: { $ref: schema.$ref.replace('definitions', 'components/schemas') },
                         example: examples['application/json']
@@ -213,7 +219,7 @@ function fail(message, lines) {
 // like. It can't find a property that the schema doesn't have, a wrong format
 // such as of a date, properties that exclude each other, content that makes no
 // sense, or anything in the code blocks of the texts and guides.
-function checkSamples(swagger, openapi) {
+function checkSamples(openapi) {
     const ajv = new Ajv({ strict: false, allErrors: true, validateFormats: false });
     ajv.addSchema({ $id: 'spec', components: openapi.components });
     const lines = new Set();
@@ -256,13 +262,9 @@ function checkSamples(swagger, openapi) {
     const paths = { ...openapi.paths, ...openapi.webhooks };
     for (const [path, name, { parameters = [], requestBody, responses }] of operations({ paths })) {
         const where = `${name} ${path}`;
-        for (const parameter of parameters) {
-            // The upgrader drops the `x-example` of a parameter
-            const { 'x-example': example } = swagger.paths[path][name].parameters
-                .find(p => p.name == parameter.name && p.in == parameter.in);
-            check(`${where} ${parameter.in} parameter ${parameter.name}`, parameter.schema,
+        for (const { name, in: place, schema, example } of parameters)
+            check(`${where} ${place} parameter ${name}`, schema,
                 example !== undefined ? [example] : []);
-        }
         checkContent(`${where} request`, requestBody?.content);
         for (const [status, { content }] of Object.entries(responses))
             checkContent(`${where} ${status}`, content);
@@ -288,7 +290,7 @@ async function build() {
     await writeSpec(swaggerYaml, swaggerMain, 'Swagger 2.0');
     const openapi = toOpenapi(swaggerMain);
     await writeSpec(openapiYaml, openapi, 'OpenAPI 3.1');
-    checkSamples(swaggerMain, openapi);
+    checkSamples(openapi);
 
     await buildPage(openapi, './src/main/resources/description', './dist');
 }

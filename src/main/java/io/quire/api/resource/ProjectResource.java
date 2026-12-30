@@ -200,7 +200,7 @@ public class ProjectResource {
         @ApiResponse(code = 404, message = "Not Found — organization does not exist.")
     })
     public Response getProjectsByOrganizationId(
-        @ApiParam(value = "Organization ID.", required = true, example = "my_org")
+        @ApiParam(value = "Organization ID.", required = true, example = "my_organization")
         @PathParam("organizationId") String organizationId,
 
         @ApiParam(
@@ -656,7 +656,7 @@ public class ProjectResource {
     public Response updateProjectField(
         @ApiParam(value = "Project OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
+        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("name") String name,
         @ApiParam(value = "New field content.", required = true)
         UpdateFieldBody data,
@@ -685,7 +685,7 @@ public class ProjectResource {
     public Response updateProjectFieldById(
         @ApiParam(value = "Project ID.", required = true, example = "my_project")
         @PathParam("id") String id,
-        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
+        @ApiParam(value = "Name of the field to update. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("name") String name,
         @ApiParam(value = "New field content.", required = true)
         UpdateFieldBody data,
@@ -711,7 +711,7 @@ public class ProjectResource {
     public Response removeProjectField(
         @ApiParam(value = "Project OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
+        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("name") String name
     ) { return null; }
 
@@ -728,7 +728,7 @@ public class ProjectResource {
     public Response removeProjectFieldById(
         @ApiParam(value = "Project ID.", required = true, example = "my_project")
         @PathParam("id") String id,
-        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
+        @ApiParam(value = "Name of the field to remove. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("name") String name
     ) { return null; }
 
@@ -751,7 +751,7 @@ public class ProjectResource {
         @PathParam("oid") String oid,
         @ApiParam(value = "Current field name. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
         @QueryParam("name") String name,
-        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Phase")
+        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("new-name") String newName,
 
         @ApiParam(
@@ -781,7 +781,7 @@ public class ProjectResource {
         @PathParam("id") String id,
         @ApiParam(value = "Current field name. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
         @QueryParam("name") String name,
-        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Phase")
+        @ApiParam(value = "New field name. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("new-name") String newName,
 
         @ApiParam(
@@ -808,7 +808,7 @@ public class ProjectResource {
     public Response moveProjectField(
         @ApiParam(value = "Project OID.", required = true)
         @PathParam("oid") String oid,
-        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
+        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("name") String name,
         @ApiParam(
             value = "(Optional) Name of the field to insert before. "
@@ -842,7 +842,7 @@ public class ProjectResource {
     public Response moveProjectFieldById(
         @ApiParam(value = "Project ID.", required = true, example = "my_project")
         @PathParam("id") String id,
-        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Stage")
+        @ApiParam(value = "Name of the field to move. " + FIELD_NAME_ENCODING, required = true, example = "Priority")
         @QueryParam("name") String name,
         @ApiParam(
             value = "(Optional) Name of the field to insert before. "

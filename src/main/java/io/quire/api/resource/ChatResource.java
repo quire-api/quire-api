@@ -155,7 +155,7 @@ public class ChatResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Chat channel ID.", required = true, example = "1234")
+        @ApiParam(value = "Chat channel ID.", required = true, example = "Highlight101")
         @PathParam("chatId") String chatId
     ) { return null; }
 
@@ -252,7 +252,7 @@ public class ChatResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Chat channel ID.", required = true, example = "1234")
+        @ApiParam(value = "Chat channel ID.", required = true, example = "Highlight101")
         @PathParam("chatId") String chatId,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateChatBody data,
@@ -316,7 +316,7 @@ public class ChatResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Chat channel ID.", required = true, example = "1234")
+        @ApiParam(value = "Chat channel ID.", required = true, example = "Highlight101")
         @PathParam("chatId") String chatId,
 
         @ApiParam(value = RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -353,7 +353,7 @@ public class ChatResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Chat channel ID.", required = true, example = "1234")
+        @ApiParam(value = "Chat channel ID.", required = true, example = "Highlight101")
         @PathParam("chatId") String chatId
     ) { return null; }
 }

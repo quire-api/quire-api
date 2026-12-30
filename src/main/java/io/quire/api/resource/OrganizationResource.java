@@ -83,7 +83,7 @@ public class OrganizationResource {
         @ApiResponse(code = 404, message = "Not Found — organization does not exist.")
     })
     public Response getOrganizationById(
-        @ApiParam(value = "Organization ID.", example = "my_org", required = true)
+        @ApiParam(value = "Organization ID.", example = "my_organization", required = true)
         @PathParam("id") String id
     ) { return null; }
 
@@ -122,7 +122,7 @@ public class OrganizationResource {
         @ApiResponse(code = 404, message = "Not Found — organization does not exist.")
     })
     public Response updateOrganizationById(
-        @ApiParam(value = "Organization ID.", example = "my_org", required = true)
+        @ApiParam(value = "Organization ID.", example = "my_organization", required = true)
         @PathParam("id") String id,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateOrganizationBody data,

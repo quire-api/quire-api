@@ -83,7 +83,7 @@
 '402':
 - for: /attach/
   code: 469
-  message: Unable to upload file readme.txt due to quota limitations. Please upgrade your subscription or contact us for more details.
+  message: Unable to upload file image.png due to quota limitations. Please upgrade your subscription or contact us for more details.
 - for: /add-field/
   code: 469
   message: Unable to perform this action due to custom fields quota limitations. Please upgrade your subscription or contact us for more details.
@@ -149,12 +149,10 @@
 - message: Not found.
 
 '409':
-- for: ^post /insight/add-field/
+- for: ^\w+ /insight/
   message: Field `Total` already exists.
-- for: /add-field/
+- for: /(add|rename)-field/
   message: Field `Priority` already exists.
-- for: /rename-field/
-  message: Field `Phase` already exists.
 - for: /add-appv-cat/
   message: Approval category `legal` already exists in this project (expected an unused `id`).
 - for: /status/
@@ -164,7 +162,7 @@
 - for: /bulk-update/
   message: 'items[0]: Can''t complete #42: it has an open predecessor.'
 - for: ^put /task/
-  message: 'Can''t complete #42: it has an open predecessor.'
+  message: 'Can''t complete #12: it has an open predecessor.'
 - message: Conflict.
 
 '411':

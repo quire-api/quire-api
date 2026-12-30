@@ -110,7 +110,7 @@ public class UserResource {
     public Response getUserById(
         @ApiParam(
             value = "User ID, email address, or \"me\".",
-            example = "john@example.com",
+            example = "john",
             required = true
         )
         @PathParam("id") String id

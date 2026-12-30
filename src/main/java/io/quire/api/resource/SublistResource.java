@@ -176,7 +176,7 @@ public class SublistResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "ID of the owner the sublist belongs to.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "ID of the sublist.", required = true, example = "1234")
+        @ApiParam(value = "ID of the sublist.", required = true, example = "Highlight101")
         @PathParam("sublistId") String sublistId
     ) { return null; }
 
@@ -275,7 +275,7 @@ public class SublistResource {
         @PathParam("ownerId") String ownerId,
         @ApiParam(value = "Sublist updates", required = true)
         UpdateSublistBody data,
-        @ApiParam(value = "ID of the sublist to update.", required = true, example = "1234")
+        @ApiParam(value = "ID of the sublist to update.", required = true, example = "Highlight101")
         @PathParam("sublistId") String sublistId,
 
         @ApiParam(value = RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -327,7 +327,7 @@ public class SublistResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "ID of the owner.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "ID of the sublist to restore.", required = true, example = "1234")
+        @ApiParam(value = "ID of the sublist to restore.", required = true, example = "Highlight101")
         @PathParam("sublistId") String sublistId,
 
         @ApiParam(value = RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -364,7 +364,7 @@ public class SublistResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "ID of the owner.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "ID of the sublist to delete.", required = true, example = "1234")
+        @ApiParam(value = "ID of the sublist to delete.", required = true, example = "Highlight101")
         @PathParam("sublistId") String sublistId
     ) { return null; }
 }

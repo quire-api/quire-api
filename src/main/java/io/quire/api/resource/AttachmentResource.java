@@ -99,7 +99,7 @@ public class AttachmentResource {
         @ApiParam(value = "Last part of the file's `url`: the file name, "
                 + "percent-encoded as in the `url`, e.g. `My%20Report.pdf`. "
                 + "Copy it as it is.",
-            example = "report.pdf", required = true)
+            example = "image.png", required = true)
         @PathParam("name") String name
     ) { return null; }
 }

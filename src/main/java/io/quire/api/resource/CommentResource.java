@@ -133,7 +133,7 @@ public class CommentResource {
     public Response createCommentToChatById(
         @ApiParam(value = "Project ID.", required = true, example = "my_project")
         @PathParam("projectId") String projectId,
-        @ApiParam(value = "Chat channel ID.", required = true, example = "1234")
+        @ApiParam(value = "Chat channel ID.", required = true, example = "Highlight101")
         @PathParam("chatId") String chatId,
         @ApiParam(value = "Comment to create.", required = true)
         CreateCommentBody data,
@@ -199,7 +199,7 @@ public class CommentResource {
     public Response getCommentsOfChatById(
         @ApiParam(value = "Project ID.", required = true, example = "my_project")
         @PathParam("projectId") String projectId,
-        @ApiParam(value = "Chat channel ID.", required = true, example = "1234")
+        @ApiParam(value = "Chat channel ID.", required = true, example = "Highlight101")
         @PathParam("chatId") String chatId
     ) { return null; }
 
@@ -318,7 +318,8 @@ public class CommentResource {
                   + "Provide a meaningful extension so the browser can recognize the MIME type "
                   + "(e.g., `revenue.pdf`, `contacts.json`).\n\n"
                   + "Alternatively, set the MIME type via the `Content-Type` header.",
-            required = true
+            required = true,
+            example = "image.png"
         )
         @PathParam("filename") String filename,
         @ApiParam(

@@ -163,7 +163,7 @@ public class DashboardResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Dashboard ID.", required = true, example = "dashboard1")
+        @ApiParam(value = "Dashboard ID.", required = true, example = "Highlight101")
         @PathParam("dashboardId") String dashboardId
     ) { return null; }
 
@@ -266,7 +266,7 @@ public class DashboardResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Dashboard ID.", required = true, example = "dashboard1")
+        @ApiParam(value = "Dashboard ID.", required = true, example = "Highlight101")
         @PathParam("dashboardId") String dashboardId,
         @ApiParam(value = "Fields to update.", required = true)
         UpdateDashboardBody data,
@@ -332,7 +332,7 @@ public class DashboardResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Dashboard ID.", required = true, example = "dashboard1")
+        @ApiParam(value = "Dashboard ID.", required = true, example = "Highlight101")
         @PathParam("dashboardId") String dashboardId,
 
         @ApiParam(value = RETURN_MODE, example = "compact", allowableValues = "full, compact")
@@ -371,7 +371,7 @@ public class DashboardResource {
         @PathParam("ownerType") String ownerType,
         @ApiParam(value = "Owner ID.", required = true, example = "my_project")
         @PathParam("ownerId") String ownerId,
-        @ApiParam(value = "Dashboard ID.", required = true, example = "dashboard1")
+        @ApiParam(value = "Dashboard ID.", required = true, example = "Highlight101")
         @PathParam("dashboardId") String dashboardId
     ) { return null; }
 }
