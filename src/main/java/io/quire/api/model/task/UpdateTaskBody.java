@@ -109,7 +109,8 @@ public class UpdateTaskBody {
     public List<String> getRemoveAssignees() { return null; }
 
     @ApiModelProperty(
-        value = "(Optional) " + CreateTaskBody.PARTNER_USE + " A name or "
+        value = "(Optional) " + CreateTaskBody.PARTNER_USE + " Changing "
+              + "it takes the right to assign tasks (`403` otherwise). A name or "
               + "OID that matches no team, or a value that isn't a string, "
               + "is rejected with `400`. The API can't remove it: `null` is "
               + "rejected too.",

@@ -70,8 +70,7 @@ public class CreateTaskBody {
         "The external team to share this task with: the name or OID of "
       + "one of the project's external teams (`GET /partner/list/id/{projectId}` "
       + "lists them). The team's members then get access to the task and "
-      + "its subtasks. Setting it takes the right to assign tasks (`403` "
-      + "otherwise).";
+      + "its subtasks.";
 
     @ApiModelProperty(
         example = "Design new **logo**",
