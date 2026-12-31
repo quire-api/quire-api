@@ -31,7 +31,7 @@
 - for: /update-appv-cat/
   message: 'Nothing to update (supply at least one of: `name`, `claimers`, `approvers`).'
 - for: ^put /project/
-  message: Omit the time component for `due`, or set it to `00:00:00`.
+  message: Omit the time component for `due`.
 - for: ^put /organization/
   message: 'Not allowed to access field(s): id'
 - for: ^put /(chat|doc|insight|dashboard|sublist)/

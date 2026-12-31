@@ -142,8 +142,11 @@ public class CreateTaskBody {
               + "- Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).\n\n"
               + "Notes:\n"
               + "- Seconds are not supported.\n"
-              + "- `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).\n"
-              + "- To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds)."
+              + "- Deprecated: `2020-10-30T00:00:00Z` (or `T00:00:00.000Z`) is treated as "
+              + "`2020-10-30` (date only). Use `2020-10-30` instead.\n"
+              + "- To specify exactly midnight UTC, use `2020-10-30T00:00Z` (no seconds).\n"
+              + "- If `due` is also set, both must have a time, or neither, and `start` "
+              + "can't be later than `due`; otherwise, `400`."
     )
     public String getStart() { return null; }
 
@@ -154,8 +157,11 @@ public class CreateTaskBody {
               + "- Date only: `yyyy-MM-dd` (e.g., `2020-10-30`).\n\n"
               + "Notes:\n"
               + "- Seconds are not supported.\n"
-              + "- `2020-10-30T00:00:00` is treated as `2020-10-30` (date only).\n"
-              + "- To specify exactly midnight UTC, use `2020-10-30T00:00` (no seconds)."
+              + "- Deprecated: `2020-10-30T00:00:00Z` (or `T00:00:00.000Z`) is treated as "
+              + "`2020-10-30` (date only). Use `2020-10-30` instead.\n"
+              + "- To specify exactly midnight UTC, use `2020-10-30T00:00Z` (no seconds).\n"
+              + "- If `start` is also set, both must have a time, or neither, and `due` "
+              + "can't be earlier than `start`; otherwise, `400`."
     )
     public String getDue() { return null; }
 
