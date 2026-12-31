@@ -28,7 +28,7 @@ public class CreateSublistBody extends CreateWorkBody {
 
     @ApiModelProperty(
         value = "(Optional) Target start date: a date only, e.g. `2024-01-02`; "
-              + "a value with a time of day returns `400`.",
+              + "a value with a time of day, or later than `due`, returns `400`.",
         example = "2024-01-02",
         position = 50
     )
@@ -36,7 +36,7 @@ public class CreateSublistBody extends CreateWorkBody {
 
     @ApiModelProperty(
         value = "(Optional) Target due date: a date only, e.g. `2024-05-25`; "
-              + "a value with a time of day returns `400`.",
+              + "a value with a time of day, or earlier than `start`, returns `400`.",
         example = "2024-05-25",
         position = 50
     )

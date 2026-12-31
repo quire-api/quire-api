@@ -29,14 +29,16 @@ public class UpdateSublistBody extends UpdateWorkBody {
 
     @ApiModelProperty(
         value = "(Optional) Target start date for this record: a date only, "
-              + "e.g. `2024-01-02`; a value with a time of day returns `400`.",
+              + "e.g. `2024-01-02`; a value with a time of day, or later than `due` "
+              + "(set here or before), returns `400`.",
         example = "2024-01-02"
     )
     public String getStart() { return null; }
 
     @ApiModelProperty(
         value = "(Optional) Target due date for this record: a date only, "
-              + "e.g. `2024-05-25`; a value with a time of day returns `400`.",
+              + "e.g. `2024-05-25`; a value with a time of day, or earlier than `start` "
+              + "(set here or before), returns `400`.",
         example = "2024-05-25"
     )
     public String getDue() { return null; }
