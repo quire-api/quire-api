@@ -24,6 +24,16 @@ public class FieldDefinition {
         "{\"Dyh2YkFcu9uLgLFIeN1kB4Ld\": 2, \"iDsPd.QP_qM.hN.Trymukn8b\": 1}";
 
     // The field-definition models of this package share these.
+    static final String LOOKUP_KEYS =
+        "Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs, "
+      + "or external teams' OIDs, when `lookupType=User`; sections' OIDs when "
+      + "`lookupType=Task`), or `noneUser` "
+      + "(`User`) or `noneSection` (`Task`) for the tasks with no assignee "
+      + "or section. ";
+
+    static final String LOOKUP_KEYS_400 =
+        "A key that is neither returns `400`";
+
     static final String TYPES_BY_OWNER =
         "A project's field is one of `text`, `number`, `money`, `date`, "
       + "`duration`, `select`, `checkbox`, `user`, `task`, `hyperlink`, "
@@ -32,7 +42,7 @@ public class FieldDefinition {
 
     static final String KEY_FOR_TYPE =
         "A key for another type, such as `options` on a `number` field, "
-      + "returns `400`.";
+      + "returns `400`, and so does an unknown key.";
 
     @ApiModelProperty(
         value = "Field type. " + TYPES_BY_OWNER,
@@ -172,9 +182,7 @@ public class FieldDefinition {
 
     @ApiModelProperty(
         value = "(`lookup` only) Map from lookup key to numeric value. "
-              + "Keys are OIDs of the configured `lookupType` entity "
-              + "(e.g. user OIDs when `lookupType=User`). Values are numbers. "
-              + "Example: `{\"abc123\": 1, \"def456\": 2}`.",
+              + LOOKUP_KEYS + "Values are numbers.",
         example = LOOKUP_EXAMPLE
     )
     public Map<String, BigDecimal> getLookup() { return null; }

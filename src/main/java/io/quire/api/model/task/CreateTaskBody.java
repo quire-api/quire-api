@@ -194,13 +194,15 @@ public class CreateTaskBody {
 
     @ApiModelProperty(
         example = "true",
-        value = "(Optional) Whether this task is a section. Default: false."
+        value = "(Optional) Whether this task is a section. Default: false. "
+              + "With `milestone` also true, returns `400`."
     )
     public boolean getSection() { return false; }
 
     @ApiModelProperty(
         example = "true",
-        value = "(Optional) Whether this task is a milestone. Default: false."
+        value = "(Optional) Whether this task is a milestone. Default: false. "
+              + "With `section` also true, returns `400`."
     )
     public boolean getMilestone() { return false; }
 

@@ -157,8 +157,8 @@ public class AddFieldBody {
 
     @ApiModelProperty(
         value = "(Optional, `lookup` only) Map from lookup key to numeric value. "
-              + "Keys are OIDs of the configured `lookupType` entity "
-              + "(e.g. user OIDs when `lookupType=User`). Values are numbers.",
+              + FieldDefinition.LOOKUP_KEYS + FieldDefinition.LOOKUP_KEYS_400
+              + ". Values are numbers.",
         example = FieldDefinition.LOOKUP_EXAMPLE
     )
     public Map<String, BigDecimal> getLookup() { return null; }

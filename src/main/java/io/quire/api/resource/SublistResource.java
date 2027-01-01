@@ -33,7 +33,8 @@ public class SublistResource {
       + "  \"due\": \"2026-11-30\"\n"
       + "}\n"
       + "```\n\n"
-      + "`includes` adds those tasks with all their subtasks. To start with "
+      + "`includes` adds those tasks with all their subtasks; a task that "
+      + "doesn't exist, or isn't under the owner, returns `400`. To start with "
       + "every task instead, pass `\"all\": true`, then leave tasks out by "
       + "updating the sublist with `changes`.\n\n"
       + "Returns `402` if the plan's sublist limit is reached.";
