@@ -169,7 +169,7 @@ public class UpdateFieldBody {
               + "change it, pass `lookup` too: the keys the field has are of "
               + "the current type, so they return `400`.",
         example = "User",
-        allowableValues = "User, Task, Project, Organization"
+        allowableValues = "User, Task, Project, Sublist"
     )
     public String getLookupType() { return null; }
 

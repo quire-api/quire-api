@@ -28,8 +28,8 @@ public class FieldDefinition {
         "Keys are OIDs of the configured `lookupType` entity (e.g. user OIDs, "
       + "or external teams' OIDs, when `lookupType=User`; sections' OIDs when "
       + "`lookupType=Task`), or `noneUser` "
-      + "(`User`) or `noneSection` (`Task`) for the tasks with no assignee "
-      + "or section. ";
+      + "(`User`), `noneSection` (`Task`) or `noneSublist` (`Sublist`) for "
+      + "the tasks with no assignee, section or sublist. ";
 
     static final String LOOKUP_KEYS_400 =
         "A key that is neither returns `400`";
@@ -190,7 +190,7 @@ public class FieldDefinition {
     @ApiModelProperty(
         value = "(Optional, `lookup` only) Source type for lookup keys. Default: `User`.",
         example = "User",
-        allowableValues = "User, Task, Project, Organization"
+        allowableValues = "User, Task, Project, Sublist"
     )
     public String getLookupType() { return null; }
 

@@ -166,7 +166,7 @@ public class AddFieldBody {
     @ApiModelProperty(
         value = "(Optional, `lookup` only) Source type for lookup keys. Default: `User`.",
         example = "User",
-        allowableValues = "User, Task, Project, Organization"
+        allowableValues = "User, Task, Project, Sublist"
     )
     public String getLookupType() { return null; }
 
