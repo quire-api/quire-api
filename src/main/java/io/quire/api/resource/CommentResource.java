@@ -34,15 +34,16 @@ public class CommentResource {
       + "first, most recently pinned first, then the rest, newest first. "
       + "Deleted comments are left out.";
 
-    // The update, delete and undo-remove endpoints share this.
+    // The update, attach, delete and undo-remove endpoints share this.
     private static final String OTHERS_COMMENTS =
         "Anyone can edit, delete or restore their own comment. Doing so to "
       + "someone else's needs edit access to the project (with *Edit with "
-      + "limitations*, or as a guest, you can do so only to your own) and, "
-      + "if the author is a project member, the project (or chat channel) "
-      + "must allow editing comments posted by other members, which is the "
-      + "default. External team members can never do so to a project "
-      + "member's comment. Otherwise `403`.";
+      + "limitations*, or as a guest, you can do so only to your own) and "
+      + "the app's *Manage tasks* permission. If the author is a project "
+      + "member, the project (or chat channel) must also allow editing "
+      + "comments posted by other members, which is the default. External "
+      + "team members can never do so to a project member's comment. "
+      + "Otherwise `403`.";
 
     // -------- Create --------
 
@@ -257,9 +258,13 @@ public class CommentResource {
               + "user can still access the task or chat channel. For anything "
               + "else, such as pinning or deleting it, the comment counts as "
               + "someone else's.\n\n"
-              + "Pinning or unpinning someone else's comment (sending `pinned` "
-              + "alone) needs only edit access to the project, whatever the "
-              + "setting.",
+              + "Pinning or unpinning a comment (sending `pinned`), even your "
+              + "own, needs edit access to the project (not *Edit with "
+              + "limitations*, nor a guest's) and the app's *Manage tasks* "
+              + "permission. Otherwise `403`, even if `pinned` stays the same, "
+              + "so leave it out unless you want to change it. To pin or unpin "
+              + "someone else's comment, send `pinned` alone: the setting above "
+              + "doesn't apply then.",
         response = Comment.class
     )
     @ApiResponses({
@@ -285,6 +290,9 @@ public class CommentResource {
     @ApiOperation(
         value = "Upload an attachment to a comment (by comment OID).",
         notes = "Uploads an attachment to an existing comment.\n\n"
+              + "Attaching a file counts as editing the comment. "
+              + OTHERS_COMMENTS + " A comment the app posted with "
+              + "`asUser: true` counts as someone else's.\n\n"
               + "Executable files (`.exe`, `.com`, `.bat`) are rejected unless the "
               + "project has enabled uploading executable files.\n\n"
               + "A file larger than the plan allows, or one that would exceed "

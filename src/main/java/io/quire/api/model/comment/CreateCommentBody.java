@@ -12,7 +12,10 @@ public class CreateCommentBody {
     public String getDescription() { return null; }
 
     @ApiModelProperty(
-        value = "(Optional) Whether to pin this comment. Default: false.",
+        value = "(Optional) Whether to pin this comment. Default: false. "
+              + "`true` needs edit access to the project (not *Edit with "
+              + "limitations*, nor a guest's) and the app's *Manage tasks* "
+              + "permission. Otherwise `403`, and the comment isn't added.",
         example = "false",
         required = false
     )

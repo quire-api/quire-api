@@ -674,15 +674,18 @@ public class TaskResource {
       + "- `approve` / `reject` / `change` — approver's decision.\n\n"
       + "The caller must be a claimer (for `request`) or an "
       + "approver (for `approve` / `reject` / `change`) of the "
-      + "category. The original requester is preserved across "
-      + "`approve` / `reject` / `change` transitions.\n\n"
+      + "category, and the app needs the *Manage tasks* permission. The "
+      + "original requester is preserved across `approve` / `reject` / "
+      + "`change` transitions.\n\n"
       + "**Request body (optional).** Supply a JSON object with a "
       + "`description` field to post a companion comment on the "
       + "task as a side effect of the approval call. Same shape as "
       + "[`POST /comment`](#operation--comment--taskOid--post): "
       + "`{\"description\": \"<markdown>\", \"pinned\": false, "
       + "\"asUser\": false}`. `description` is required when the "
-      + "body is supplied; `pinned` and `asUser` are optional.\n\n"
+      + "body is supplied; `pinned` and `asUser` are optional. "
+      + "`\"pinned\": true` also needs edit access to the project (not "
+      + "*Edit with limitations*, nor a guest's).\n\n"
       + "The stored comment is a header, a blank line, then the "
       + "supplied `description`. " + APPROVAL_COMMENT_HEADER + " "
       + "For example, `{\"description\": \"Please tweak the "
@@ -702,7 +705,9 @@ public class TaskResource {
       + "Returns `400 Bad Request` if `?state=` is missing or "
       + "unknown, or the body has unknown fields, an empty "
       + "`description`, or a non-object shape; `403 Forbidden` "
-      + "if the caller isn't a claimer / approver; `404 Not Found` "
+      + "if the app lacks *Manage tasks*, or the caller isn't a "
+      + "claimer / approver or can't pin the comment (the approval "
+      + "isn't changed); `404 Not Found` "
       + "if the task or `?category=` doesn't exist.";
 
     private static final String APPROVE_EXAMPLES =
@@ -742,7 +747,8 @@ public class TaskResource {
       + "can.\n\n"
       + "A category's approvers and claimers are its `approvers` / "
       + "`claimers`: anyone in the project if unset, admins only if "
-      + "`[]`, or the listed users. Anyone else gets `403`.\n\n"
+      + "`[]`, or the listed users. Anyone else gets `403`, and so does "
+      + "an app without the *Manage tasks* permission.\n\n"
       + "Idempotent: returns `204 No Content` even when no "
       + "approval is set, or the task doesn't exist.";
 
@@ -1174,7 +1180,7 @@ public class TaskResource {
       + "**Permissions** — same per-task role checks as the "
       + "single-task `POST /task/approve/...`: the caller must be a "
       + "claimer (for `request`) or an approver (for the others) of the "
-      + "category.\n\n"
+      + "category, and the app needs the *Manage tasks* permission.\n\n"
       + "**Comments** — like the single-task endpoint, `approve` / "
       + "`reject` / `change` log a comment on each task holding "
       + "only a header; `request` logs nothing. There is no body "
@@ -3230,9 +3236,9 @@ public class TaskResource {
             response = ErrorResponse.class),
         @ApiResponse(code = 402, message = BULK_402,
             response = ErrorResponse.class),
-        @ApiResponse(code = 403, message = "Forbidden — caller lacks "
-              + "claimer / approver role on at least one item (whole "
-              + "batch rolled back).",
+        @ApiResponse(code = 403, message = "Forbidden — the app lacks "
+              + "*Manage tasks*, or the caller lacks claimer / approver "
+              + "role on at least one item (whole batch rolled back).",
             response = ErrorResponse.class),
         @ApiResponse(code = 404, message = "Not Found — project or "
               + "approval `?category=` does not exist.",
@@ -3302,9 +3308,9 @@ public class TaskResource {
             response = ErrorResponse.class),
         @ApiResponse(code = 402, message = BULK_402,
             response = ErrorResponse.class),
-        @ApiResponse(code = 403, message = "Forbidden — caller lacks "
-              + "claimer / approver role on at least one item (whole "
-              + "batch rolled back).",
+        @ApiResponse(code = 403, message = "Forbidden — the app lacks "
+              + "*Manage tasks*, or the caller lacks claimer / approver "
+              + "role on at least one item (whole batch rolled back).",
             response = ErrorResponse.class),
         @ApiResponse(code = 404, message = "Not Found — project or "
               + "approval `?category=` does not exist.",

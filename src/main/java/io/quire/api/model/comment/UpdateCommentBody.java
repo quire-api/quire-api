@@ -12,7 +12,10 @@ public class UpdateCommentBody {
     public String getDescription() { return null; }
 
     @ApiModelProperty(
-        value = "(Optional) Whether the comment is pinned.",
+        value = "(Optional) Whether the comment is pinned. Sending it, even "
+              + "for your own comment, needs edit access to the project (not "
+              + "*Edit with limitations*, nor a guest's) and the app's *Manage "
+              + "tasks* permission. Otherwise `403`.",
         example = "false",
         required = false
     )

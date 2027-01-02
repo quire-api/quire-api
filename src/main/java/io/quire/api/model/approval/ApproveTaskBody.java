@@ -55,7 +55,9 @@ public class ApproveTaskBody {
 
     @ApiModelProperty(
         value = "(Optional) Whether to pin the companion comment on the "
-              + "task. Default: `false`.",
+              + "task. Default: `false`. `true` needs edit access to the "
+              + "project (not *Edit with limitations*, nor a guest's). "
+              + "Otherwise `403`, and the approval isn't changed.",
         example = "false",
         required = false
     )
